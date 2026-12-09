@@ -3,6 +3,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -14,7 +15,7 @@ from scripts.build_translation_review_site import build, build_data
 
 
 def run():
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 
     data = build_data()
     locale_counts = {
@@ -52,14 +53,14 @@ def run():
                 selected = page.locator("#language").input_value()
                 count = page.locator("#shown-count").inner_text()
                 assert int(count.replace(",", "")) == locale_counts[selected]
-                page.locator(".copy-reference").first.click()
-                copy_status = page.locator(".copy-reference").first.inner_text()
-                assert copy_status in {
-                    "Copiado / Copied",
-                    "Selecciona y copia la referencia / Select and copy the reference",
-                }
-                if "Selecciona" in copy_status:
-                    assert "Language: zh-hans" in page.locator(".copy-fallback").input_value()
+                copy_button = page.locator(".copy-reference").first
+                copy_button.click()
+                expect(copy_button).to_have_text(re.compile(
+                    r"^(Copiado / Copied|Selecciona y copia la referencia / Select and copy the reference)$"
+                ))
+                fallback = page.locator(".copy-fallback")
+                if fallback.count():
+                    assert f"Language: {selected} " in fallback.input_value()
 
                 page.locator("#language").select_option("zh-hans")
                 assert page.locator(".message-card").count() == 60
