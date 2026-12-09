@@ -3,6 +3,7 @@
 from itertools import product
 import re
 
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .aggregate_statistics import (
@@ -31,7 +32,7 @@ PRESETS = {
 SETTINGS = (
     "table_preset", "table_rows", "table_column", "table_column2", "table_panels",
     "table_measures", "table_rank", "table_order", "table_age_range", "table_age_groups",
-    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title",
+    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title", "table_place",
 )
 SET_OPTIONS = {"table_measures"}
 ADULT_C00_96_PRESETS = {"leading", "adult", "young", "middle", "older", "senior", "apparatus"}
@@ -309,6 +310,7 @@ def build_tables(params, controls, release, dimensions):
                 combined_label = _("Ambos sexos") if axes == ["sex"] and not params.get("sex") else _("Total")
                 groups.append(((combined_label,), {}))
         columns_out = []
+        column_sexes = []
         cells_out = []
         for path, filters in groups:
             column_base = _merge(base, filters)
@@ -317,7 +319,9 @@ def build_tables(params, controls, release, dimensions):
                 measure for measure in measures
                 if measure != "asr" or not filters.get("age_group") or measures == ["asr"]
             ]
+            column_sex = column_base.get("sex", [])
             for measure in group_measures:
+                column_sexes.append(column_sex[0] if len(column_sex) == 1 else "")
                 columns_out.append([*path, *([""] * (len(axes) - len(path))), str(measure_names[measure])])
             cells_out.append((column_base, group_count, group_measures))
 
@@ -337,7 +341,14 @@ def build_tables(params, controls, release, dimensions):
                     visible_code = code.partition(":")[2]
             return {"label": str(label), "code": visible_code, "cells": row_cells(filters)}
 
+        place_axis = "municipality" if base.get("municipality") else "territory"
+        places = [_label(release, place_axis, code) for code in base.get(place_axis, [])]
+        place = ", ".join(places) or str(_("Cuba"))
+        if len(places) > 4:
+            place = _("%(count)s territorios de la consulta") % {"count": len(places)}
         output.append({
+            "place": get("table_place", "").strip()[:120] or str(place),
+            "column_sexes": column_sexes,
             "label": str(panel_label), "rank": str(rank_label), "headers": _header_paths(columns_out), "columns": columns_out,
             "rows": [display_row(code, label, filters) for _, _, code, label, filters in selected],
             "total": display_row(total_code, _("Total"), total_filters), "hidden": max(0, len(ranked) - 10),
@@ -351,10 +362,31 @@ def build_tables(params, controls, release, dimensions):
         _("Edades: %(ages)s") % {"ages": ", ".join(selected_ages)} if selected_ages else _("Todas las edades"),
         _("Universo %(code)s") % {"code": total_code} if total_code else "",
     ]))
+    scale = "1 000 000" if cohort == "child" else "100 000"
+    for block in output:
+        labels = {column[-1] for column in block["columns"]}
+        definitions = [str(_(description)) for key, description in (
+            ("TC", "TC: tasa cruda."), ("TE", "TE: tasa específica."),
+            ("TAM", "TAM: tasa ajustada Segi–Doll."), ("VH (%)", "VH: verificación histológica."),
+            ("SCD (%)", "SCD: solo certificado de defunción."),
+        ) if key in labels]
+        if labels.intersection({"TC", "TE", "TAM"}):
+            definitions.append(str(_("Tasas por %(scale)s habitantes.") % {"scale": scale}))
+        if any(None in row["cells"] for row in [*block["rows"], block["total"]]):
+            definitions.append(str(_("— indica un cálculo no disponible.")))
+        block["legend"] = [" ".join(definitions)] if definitions else []
+        if block["hidden"]:
+            block["legend"].append(str(
+                _("Diez categorías principales por %(indicator)s. El total incluye todo el universo seleccionado del cuadro.")
+                % {"indicator": block["rank"]}
+            ))
+    created = timezone.localtime()
     return {
+        "created_at": created.isoformat(timespec="seconds"),
+        "created_label": created.strftime("%Y-%m-%d %H:%M:%S UTC%z"),
         "population_note": str(population_note),
         "preset": active, "title": str(title), "row_heading": str(dimensions[axis]), "rank": str(measure_names[rank]),
         "code_heading": str(_("CIE-10") if axis in {"site", "site_group"} and cohort == "adult" else _("Código")),
-        "code": code_column, "blocks": output, "scale": "1 000 000" if cohort == "child" else "100 000",
+        "code": code_column, "blocks": output, "scale": scale,
         "style": get("table_style") if get("table_style") in {"compact", "striped"} else "annuary",
     }

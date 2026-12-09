@@ -110,6 +110,7 @@
     const label=row=>params.dimension==="site_group" ? categoryLabel(pkg.site_group_labels[row.label] || row.label) : categoryLabel(pkg.option_labels?.[params.dimension]?.[row.label] || row.label);
     const rows=result.rows.map(row=>({...row,display_label:label(row)})),labelMap=new Map(rows.map(row=>[row.label,row.display_label]));
     const payload={type:params.chart,labels:rows.map(row=>row.display_label),datasets:result.datasets.map(dataset=>({...dataset,label:result.datasets.length===1 ? metric:dataset.label,data:dataset.data.map(value=>typeof value==="object" ? {...value,category:labelMap.get(value.category)||value.category}:value)})),metric,unit,unit_label:unit,axis_unit:["share"].includes(params.metric)||params.chart==="percent" ? t("Porcentaje (%)"):["rate","asr"].includes(params.metric) ? metric:unit,dimension_label:t(dimensions[params.dimension]),title:t(dimensions[params.dimension]),chart_label:chartLabel,rate_scale_label:scale,adjusted_rate_label:t("Tasa ajustada Segi–Doll")+" · "+t("por")+" "+scale,note:`${pkg.title} · ${t("Versión")} ${pkg.release_id}`,filter_summary:filters.map(filter=>`${filter.label}: ${filter.value}`).join(" · "),filters,persons_disjoint:pkg.persons_disjoint,person_identity_verified:pkg.person_identity_verified,cohort:params.cohort};
+    payload.published_at = pkg.published_at;
     if(params.chart==="scatter"){payload.axis_unit=t("Tumores");payload.y_axis_unit=t("Personas distintas");}
     if(["pie","doughnut"].includes(params.chart)) {const composition=window.RncChartLayout.composition(payload.labels,payload.datasets,t("Otras categorías"));payload.labels=composition.labels;payload.datasets=composition.datasets;if(composition.grouped)payload.display_note=t("El gráfico muestra las siete categorías mayores y agrupa el resto en Otras categorías. La tabla muestra las categorías principales y el total del universo.");}
     return {payload,rows};
@@ -181,8 +182,10 @@
     const matrix = result.annuary;
     if (matrix) {
       const dataPanel = window.RncAnnuaryView.render(matrix, payload);
-      if (params.chart === "table") dataPanel.append(actions);
-      else results.append(panel);
+      if (params.chart !== "table") {
+        actions.querySelectorAll('[value="csv"], [value="xlsx"]').forEach(button => button.remove());
+        results.append(panel);
+      }
       results.append(dataPanel);
     } else {
       results.append(panel);
@@ -204,82 +207,24 @@
   function excelBlob(headers,cells) {
     const rows=[headers,...cells],sheet='<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((row,index)=>'<row r="'+(index+1)+'">'+row.map(value=>typeof value==="number" ? '<c><v>'+value+'</v></c>':'<c t="inlineStr"><is><t>'+escapeXML(value)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';
     const files={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>','_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Consulta" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet};
-    let offset=0;const chunks=[],central=[];const encode=new TextEncoder();
-    const header=(length,entries)=>{const bytes=new Uint8Array(length),view=new DataView(bytes.buffer);for(const [position,value,size] of entries)(size===2 ? view.setUint16.bind(view):view.setUint32.bind(view))(position,value,true);return bytes;};
-    for(const [filename,text] of Object.entries(files)){const name=encode.encode(filename),data=encode.encode(text);let crc=0xffffffff;for(const byte of data){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}crc=(crc^0xffffffff)>>>0;const local=header(30,[[0,0x04034b50,4],[4,20,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,name.length,2]]);chunks.push(local,name,data);central.push(header(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[42,offset,4]]),name);offset+=30+name.length+data.length;}
-    const centralLength=central.reduce((sum,bytes)=>sum+bytes.length,0),count=Object.keys(files).length;return new Blob([...chunks,...central,header(22,[[0,0x06054b50,4],[8,count,2],[10,count,2],[12,centralLength,4],[16,offset,4]])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-  }
-  function printResult(section) {
-    section.id = "local-print-result";
-    document.body.append(section);
-    document.body.classList.add("printing-local-result");
-    const cleanup = () => {
-      section.remove();
-      document.body.classList.remove("printing-local-result");
-    };
-    window.addEventListener("afterprint", cleanup, {once: true});
-    window.print();
-    setTimeout(cleanup, 60000);
-  }
-
-  async function exportAnnuary(format, matrix, payload) {
-    if (format === "csv" || format === "xlsx") {
-      const records = [
-        [t("Publicación"), payload.note],
-        [t("Población y período"), matrix.population_note],
-        [t("Filtros aplicados"), payload.filter_summary],
-        [t("Unidad de tasa"), `${matrix.scale} hab.`], [],
-        ...window.RncAnnuaryView.sections(matrix).flatMap(section => [
-          [matrix.title, section.label], section.headers, ...section.rows, [],
-        ]),
-      ];
-      if (format === "xlsx") {
-        download("rnc-cuadros.xlsx", excelBlob(records[0], records.slice(1)));
-      } else {
-        const cell = value => {
-          let content = String(value ?? "");
-          if (typeof value === "string" && /^[=+@-]/.test(content.trimStart())) content = "'" + content;
-          return '"' + content.replaceAll('"', '""') + '"';
-        };
-        const csv = records.map(row => row.map(cell).join(",")).join("\r\n");
-        download("rnc-cuadros.csv", new Blob(["\ufeff", csv], {type: "text/csv;charset=utf-8"}));
-      }
-      return;
-    }
-    if (format === "pdf") {
-      printResult(window.RncAnnuaryView.render(matrix, payload));
-      return;
-    }
-    const graphic = window.RncAnnuaryView.svg(matrix, payload.note);
-    const blob = new Blob([new XMLSerializer().serializeToString(graphic)], {type: "image/svg+xml"});
-    if (format === "svg") {
-      download("rnc-cuadros.svg", blob);
-    } else if (format === "png") {
-      const url = URL.createObjectURL(blob);
-      try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const canvas = document.createElement("canvas"), scale = Math.min(1, 16000 / image.height);
-        canvas.width = Math.ceil(image.width * scale);
-        canvas.height = Math.ceil(image.height * scale);
-        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(png => { if (png) download("rnc-cuadros.png", png); }, "image/png");
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    }
+    return window.RncAnnuaryDownload.zip(Object.entries(files), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   }
   async function exportLocal(format) {
-    if (current.matrix && (current.params.chart === "table" || ["csv", "xlsx"].includes(format))) {
-      await exportAnnuary(format, current.matrix, current.payload);
-      return;
-    }
     const renderedChart=window.Chart?.getChart(document.getElementById("result-chart"));if(renderedChart){renderedChart.stop();renderedChart.update("none");}
     const {params,rows,payload}=current,{headers,cells}=tableData(rows,params,payload),metadata=[[t("Fuente y corte"),payload.note],[t("Filtros aplicados"),payload.filter_summary],[t("Indicador"),payload.metric]];
     if(format==="csv"){const cell=value=>'"'+String(value??"").replaceAll('"','""')+'"';download("rnc-query.csv",new Blob(['\ufeff'+[...metadata,[],headers,...cells].map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));return;}
     if(format==="xlsx"){download("rnc-query.xlsx",excelBlob(headers,[...metadata,[],...cells]));return;}
-    if(format==="pdf"){const section=node("section");section.id="local-print-result";section.append(node("h1",`${payload.metric} · ${payload.dimension_label}`),node("p",payload.note),node("p",payload.filter_summary));const source=document.getElementById("result-chart");if(source){const chart=Chart.getChart(source),count=chart.data.labels.length,ratio=source.height/chart.height;if(chart.options.indexAxis==="y" && count>16){const top=chart.chartArea.top*ratio,bottom=chart.chartArea.bottom*ratio,step=(bottom-top)/count,footer=source.height-bottom;for(let first=0;first<count;first+=12){const size=Math.min(12,count-first),piece=document.createElement("canvas");piece.width=source.width;piece.height=top+step*size+footer;const context=piece.getContext("2d");context.drawImage(source,0,0,source.width,top,0,0,source.width,top);context.drawImage(source,0,top+first*step,source.width,size*step,0,top,source.width,size*step);context.drawImage(source,0,bottom,source.width,footer,0,top+size*step,source.width,footer);const image=node("img");image.src=piece.toDataURL();image.style.width="100%";image.style.breakInside="avoid";section.append(image);}}else{const image=node("img");image.src=source.toDataURL();image.style.width="100%";section.append(image);}}addTable(section,rows,params,payload,true);document.body.append(section);document.body.classList.add("printing-local-result");const cleanup=()=>{section.remove();document.body.classList.remove("printing-local-result");};window.addEventListener("afterprint",cleanup,{once:true});window.print();setTimeout(cleanup,60000);return;}
+    if(format==="pdf"){const section=node("section");section.id="local-print-result";section.append(node("h1",`${payload.metric} · ${payload.dimension_label}`),node("p",payload.note),node("p",payload.filter_summary));const source=document.getElementById("result-chart");if(source){const chart=Chart.getChart(source),count=chart.data.labels.length,ratio=source.height/chart.height;if(chart.options.indexAxis==="y" && count>16){const top=chart.chartArea.top*ratio,bottom=chart.chartArea.bottom*ratio,step=(bottom-top)/count,footer=source.height-bottom;for(let first=0;first<count;first+=12){const size=Math.min(12,count-first),piece=document.createElement("canvas");piece.width=source.width;piece.height=top+step*size+footer;const context=piece.getContext("2d");context.drawImage(source,0,0,source.width,top,0,0,source.width,top);context.drawImage(source,0,top+first*step,source.width,size*step,0,top,source.width,size*step);context.drawImage(source,0,bottom,source.width,footer,0,top+size*step,source.width,footer);const image=node("img");image.src=piece.toDataURL();image.style.width="100%";image.style.breakInside="avoid";section.append(image);}}else{const image=node("img");image.src=source.toDataURL();image.style.width="100%";section.append(image);}}if(current.matrix){
+      const source = document.querySelector(".query-results .annuary-result");
+      const matrix = window.RncAnnuaryExport.readMatrix(source);
+      const frames = window.RncAnnuaryLayout.plan(matrix, {format:"pdf", orientation:"portrait", pageMode:"fit"});
+      for(const frame of frames){
+        const graphic = window.RncAnnuaryLayout.svg(frame);
+        graphic.classList.add("annuary-printed-part");
+        section.append(graphic);
+      }
+    }else addTable(section,rows,params,payload,true);
+    document.body.append(section);document.body.classList.add("printing-local-result");const cleanup=()=>{section.remove();document.body.classList.remove("printing-local-result");};window.addEventListener("afterprint",cleanup,{once:true});window.print();setTimeout(cleanup,60000);return;}
     const map=document.querySelector(".query-results .province-map svg");let canvas=document.getElementById("result-chart");
     if(map && format==="svg"){download("rnc-query.svg",new Blob([new XMLSerializer().serializeToString(map)],{type:"image/svg+xml"}));return;}
     if(map && !canvas){const clone=map.cloneNode(true),box=map.viewBox.baseVal;clone.setAttribute("width",1600);clone.setAttribute("height",1600*box.height/box.width);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"}));try{const image=new Image();image.src=url;await image.decode();canvas=document.createElement("canvas");canvas.width=1600;canvas.height=1600*box.height/box.width;canvas.getContext("2d").drawImage(image,0,0);}finally{URL.revokeObjectURL(url);}}

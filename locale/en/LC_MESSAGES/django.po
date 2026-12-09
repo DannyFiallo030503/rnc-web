@@ -3996,3 +3996,131 @@ msgstr "Download customized chart"
 
 msgid "Reduzca los grupos o seleccione filtros para mostrar hasta 24 cuadros."
 msgstr "Reduce the number of groups or use filters to display up to 24 tables."
+
+msgid "Exportar tablas"
+msgstr "Export tables"
+
+msgid "Lugar de elaboración"
+msgstr "Place of preparation"
+
+msgid "Ámbito de la consulta"
+msgstr "Query area"
+
+msgid "%(count)s territorios de la consulta"
+msgstr "%(count)s areas in the selection"
+
+msgid "TC: tasa cruda."
+msgstr "TC: crude rate."
+
+msgid "TE: tasa específica."
+msgstr "TE: specific rate."
+
+msgid "TAM: tasa ajustada Segi–Doll."
+msgstr "TAM: Segi–Doll adjusted rate."
+
+msgid "VH: verificación histológica."
+msgstr "VH: histological verification."
+
+msgid "SCD: solo certificado de defunción."
+msgstr "SCD: death certificate only."
+
+msgid "Tasas por %(scale)s habitantes."
+msgstr "Rates per %(scale)s inhabitants."
+
+msgid "— indica un cálculo no disponible."
+msgstr "A dash indicates an unavailable estimate."
+
+msgid "Formato"
+msgstr "Format"
+
+msgid "Distribución de PDF"
+msgstr "PDF layout"
+
+msgid "Una tabla o parte por página"
+msgstr "One table or part per page"
+
+msgid "Varias tablas por página si caben"
+msgstr "Multiple tables per page when they fit"
+
+msgid "Orientación A4"
+msgstr "A4 orientation"
+
+msgid "Horizontal"
+msgstr "Landscape"
+
+msgid "Vertical"
+msgstr "Portrait"
+
+msgid "Agrupar imágenes"
+msgstr "Group images"
+
+msgid "Todas las tablas en una imagen"
+msgstr "All tables in one image"
+
+msgid "Una imagen por tabla"
+msgstr "One image per table"
+
+msgid "Una imagen por sexo"
+msgstr "One image per sex"
+
+msgid "Elegir grupos de tablas"
+msgstr "Choose table groups"
+
+msgid "Grupo de cada tabla"
+msgstr "Group for each table"
+
+msgid "Escribe el mismo nombre para reunir tablas en una imagen."
+msgstr "Use the same name to put tables in one image."
+
+msgid "Preparando la exportación…"
+msgstr "Preparing the export…"
+
+msgid ""
+"%(count)s páginas A4. Se repiten encabezados, identificadores y total al "
+"dividir una tabla."
+msgstr ""
+"%(count)s A4 pages. Split tables repeat the headings, row identifiers, and "
+"total."
+
+msgid "Una imagen. Las tablas anchas se dividen en partes legibles."
+msgstr "One image. Wide tables are split into readable parts."
+
+msgid ""
+"%(count)s imágenes en un ZIP. Las tablas grandes se dividen sin reducir el "
+"texto."
+msgstr ""
+"%(count)s images in a ZIP. Large tables are split without shrinking the "
+"text."
+
+msgid "Un libro con una hoja por tabla."
+msgstr "One workbook with a sheet for each table."
+
+msgid "Un CSV con los encabezados de cada grupo."
+msgstr "One CSV with headings for each group."
+
+msgid "Los cuadros del mismo grupo se reunirán en una imagen."
+msgstr "Tables in the same group will be combined in one image."
+
+msgid "Parte %(current)s de %(total)s"
+msgstr "Part %(current)s of %(total)s"
+
+msgid "Cuadro %(number)s"
+msgstr "Table %(number)s"
+
+msgid "Cuadro"
+msgstr "Table"
+
+msgid "Cuadros de incidencia"
+msgstr "Incidence tables"
+
+msgid "Grupo 1"
+msgstr "Group 1"
+
+msgid "Sin desglose por sexo"
+msgstr "No split by sex"
+
+msgid "No se pudo generar el archivo."
+msgstr "Could not create the file."
+
+msgid "Fecha de publicación"
+msgstr "Publication date"

@@ -13,7 +13,7 @@
   const keys = [
     "table_preset", "table_rows", "table_column", "table_column2", "table_panels",
     "table_measures", "table_rank", "table_order", "table_age_range", "table_age_groups",
-    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title",
+    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title", "table_place",
   ];
 
   function fillForm(form, params) {
@@ -69,25 +69,79 @@
     return scroll;
   }
 
+  function stamp(matrix) {
+    if (matrix.created_label) return;
+    const now = new Date();
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Havana", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+      timeZoneName: "longOffset",
+    }).formatToParts(now).map(({type, value}) => [type, value]));
+    matrix.created_at = now.toISOString();
+    matrix.created_label = `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} ${parts.timeZoneName.replace("GMT", "UTC").replace(":", "")}`;
+  }
+
+  function legend(matrix, block) {
+    const labels = new Set(block.columns.map(column => column.at(-1)));
+    const definitions = [
+      ["TC", "TC: tasa cruda."], ["TE", "TE: tasa específica."],
+      ["TAM", "TAM: tasa ajustada Segi–Doll."], ["VH (%)", "VH: verificación histológica."],
+      ["SCD (%)", "SCD: solo certificado de defunción."],
+    ].filter(([key]) => labels.has(key)).map(([, description]) => t(description));
+    if (["TC", "TE", "TAM"].some(key => labels.has(key))) {
+      definitions.push(fmt("Tasas por %(scale)s habitantes.", {scale: matrix.scale}));
+    }
+    if ([...block.rows, block.total].some(row => row.cells.includes(null))) {
+      definitions.push(t("— indica un cálculo no disponible."));
+    }
+    const lines = definitions.length ? [definitions.join(" ")] : [];
+    if (block.hidden) lines.push(fmt(
+      "Diez categorías principales por %(indicator)s. El total incluye todo el universo seleccionado del cuadro.",
+      {indicator: block.rank},
+    ));
+    return lines;
+  }
+
   function render(matrix, payload) {
+    stamp(matrix);
     const panel = node("section", undefined, "panel annuary-result");
     panel.append(node("h2", matrix.title), node("p", matrix.population_note, "muted"));
     if (payload.filter_summary) {
       const filters = node("details", undefined, "query-table-context");
       filters.append(node("summary", t("Filtros aplicados")), node("p", payload.filter_summary, "muted"));
+      if (payload.note) filters.append(node("p", payload.note, "muted"));
+      if (payload.published_at) {
+        const date = new Date(payload.published_at);
+        const time = node("time", new Intl.DateTimeFormat(document.documentElement.lang, {
+          dateStyle: "medium", timeStyle: "long", timeZone: "America/Havana",
+        }).format(date));
+        time.dateTime = date.toISOString();
+        const publication = node("p", undefined, "muted");
+        publication.append(t("Fecha de publicación") + " · ", time);
+        filters.append(publication);
+      }
       panel.append(filters);
     }
     for (const block of matrix.blocks) {
-      panel.append(createTable(matrix, block));
-      if (block.hidden) panel.append(node("p", fmt(
-        "Diez categorías principales por %(indicator)s. El total incluye todo el universo seleccionado del cuadro.",
-        {indicator: block.rank},
-      ), "muted annuary-note"));
+      block.place ||= t("Cuba");
+      block.legend = legend(matrix, block);
+      const footer = node("footer", undefined, "annuary-footer");
+      const time = node("time", matrix.created_label);
+      time.dateTime = matrix.created_at;
+      const info = node("p", undefined, "annuary-stamp");
+      info.append(time, " · ", node("span", block.place, "annuary-place"));
+      footer.append(info, ...block.legend.map(line => node("p", line)));
+      panel.append(createTable(matrix, block), footer);
     }
-    panel.append(node("p", fmt(
-      "TC: tasa cruda. TE: tasa específica. TAM: tasa ajustada Segi–Doll. Tasas por %(scale)s habitantes. — indica un cálculo no disponible.",
-      {scale: matrix.scale},
-    ), "muted"), node("p", payload.note, "muted"));
+    const script = node("script", JSON.stringify(matrix));
+    script.id = "annuary-export-data";
+    script.type = "application/json";
+    const actions = node("div", undefined, "actions export-actions");
+    const button = node("button", t("Exportar tablas"));
+    button.type = "button";
+    button.dataset.annuaryExport = "";
+    actions.append(button);
+    panel.append(script, actions);
     return panel;
   }
 
@@ -102,56 +156,5 @@
     }));
   }
 
-  function svg(matrix, source) {
-    const NS = "http://www.w3.org/2000/svg";
-    const graphic = document.createElementNS(NS, "svg");
-    const append = (tag, attrs, value) => {
-      const item = document.createElementNS(NS, tag);
-      for (const [key, property] of Object.entries(attrs)) item.setAttribute(key, property);
-      if (value !== undefined) item.textContent = value;
-      graphic.append(item);
-    };
-    const fixed = matrix.code ? 2 : 1, width = 1900;
-    let top = 15;
-    for (const section of sections(matrix)) {
-      for (let start = fixed; start < section.headers.length; start += 8) {
-        const end = Math.min(start + 8, section.headers.length);
-        const slice = row => [...row.slice(0, fixed), ...row.slice(start, end)];
-        const header = slice(section.headers), rows = [header, ...section.rows.map(slice)];
-        append("text", {x: 15, y: top + 22, "font-size": 21, "font-weight": 700},
-          [matrix.title, section.label].filter(Boolean).join(" · "));
-        top += 38;
-        for (let index = 0; index < rows.length; index++) {
-          let left = 15;
-          rows[index].forEach((cell, column) => {
-            const cellWidth = column === fixed - 1 ? 330 : 168, rowHeight = 52;
-            const strong = index === 0 || index === rows.length - 1;
-            append("rect", {x: left, y: top, width: cellWidth, height: rowHeight,
-              fill: strong ? "#e8efec" : "#fff", stroke: "#aab7b3"});
-            const wrapped = window.RncChartLayout.wrap(String(number(cell)), column === fixed - 1 ? 37 : 18);
-            wrapped.slice(0, 2).forEach((line, lineIndex) => append("text", {
-              x: left + 8, y: top + 20 + lineIndex * 18, "font-size": 15,
-              "font-weight": strong ? 700 : 400,
-            }, line));
-            left += cellWidth;
-          });
-          top += 52;
-        }
-        append("text", {x: 15, y: top + 24, "font-size": 14}, `${source} · ${matrix.scale} hab.`);
-        top += 58;
-      }
-    }
-    graphic.setAttribute("viewBox", `0 0 ${width} ${top}`);
-    graphic.setAttribute("width", width);
-    graphic.setAttribute("height", top);
-    graphic.setAttribute("font-family", "sans-serif");
-    const background = document.createElementNS(NS, "rect");
-    background.setAttribute("width", "100%");
-    background.setAttribute("height", "100%");
-    background.setAttribute("fill", "white");
-    graphic.prepend(background);
-    return graphic;
-  }
-
-  window.RncAnnuaryView = {keys, fillForm, render, sections, svg};
+  window.RncAnnuaryView = {keys, fillForm, render, createTable, sections, number};
 })();

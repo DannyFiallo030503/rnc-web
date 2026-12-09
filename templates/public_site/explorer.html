@@ -38,7 +38,9 @@
     {% if chart_payload.display_note %}<p class="muted" role="note">{{ chart_payload.display_note }}</p>{% endif %}
     <p class="muted"><strong>{% translate "Filtros aplicados:" %}</strong> {{ chart_payload.filter_summary }}<br>{{ chart_payload.chart_label }}. {% translate "Eje de valores:" %} {{ chart_payload.axis_unit }}.{% if filters.chart == "scatter" %} {% translate "El tamaño agrupa categorías con iguales frecuencias; los ejes conservan los conteos exactos de tumores y personas distintas." %}{% endif %}{% if filters.chart == "percent" %} {% translate "Cada barra suma 100 % y muestra la distribución por sexo dentro de esa categoría." %}{% endif %}{% if filters.chart == "swarm" %} {% translate "La separación vertical de los puntos solo facilita distinguirlos; no representa otro indicador." %}{% endif %}</p>
     <div class="actions export-actions">
-      <button type="submit" form="query-form" name="format" value="png">{% translate "Imagen PNG" %}</button><button type="submit" form="query-form" name="format" value="svg">{% translate "Vector SVG" %}</button><button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button><button type="submit" form="query-form" name="format" value="csv">{% translate "Tabla CSV" %}</button><button type="submit" form="query-form" name="format" value="xlsx">{% translate "Excel" %}</button>
+      <button type="submit" form="query-form" name="format" value="png">{% translate "Imagen PNG" %}</button>
+      <button type="submit" form="query-form" name="format" value="svg">{% translate "Vector SVG" %}</button>
+      <button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button>
     </div>
   </section>
   {% endif %}
@@ -49,4 +51,6 @@
   </section>
   {% elif not table %}<section class="panel"><h2>{% translate "No hay resultados" %}</h2><p>{% translate "La selección no contiene registros." %}</p></section>{% endif %}
   </div>
-</div>{% endif %}{% endblock %}
+</div>{% endif %}
+{% include "public_site/annuary_export_dialog.html" %}
+{% endblock %}

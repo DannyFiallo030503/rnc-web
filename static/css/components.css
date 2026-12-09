@@ -202,6 +202,57 @@
 .annuary-table.annuary-annuary thead th[scope="colgroup"] { border-inline-end: 1px solid #d6ddd9; }
 .annuary-table.annuary-compact :is(th, td) { padding: .22rem .4rem; }
 .annuary-table.annuary-striped tbody tr:nth-child(even) :is(th, td) { background: #f2f6f4; color: #1c302a; }
-.annuary-note { margin-top: 0; }
+.annuary-footer {
+  margin: 0 0 1.1rem;
+  font-size: .82rem;
+  color: #52635b;
+}
+.annuary-footer p { margin: .22rem 0; }
+.annuary-footer .annuary-stamp { color: #30453c; font-weight: 600; }
 
 .province-map-legend[hidden] { display: none; }
+
+.annuary-export-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid #aab7b3;
+  border-radius: .9rem;
+  background: #fff;
+  color: #273531;
+  padding: 1.25rem;
+}
+.annuary-export-dialog::backdrop { background: #14251bb3; }
+.annuary-export-form { display: grid; gap: .85rem; }
+.annuary-export-form h2, .annuary-export-form p { margin: 0; }
+.annuary-export-form label, .annuary-export-form :is([data-export-pdf], [data-export-image], [data-export-group-fields]) {
+  display: grid;
+  gap: .4rem;
+}
+.annuary-export-form [hidden] { display: none; }
+.annuary-export-form :is(input, select) {
+  width: 100%;
+  min-height: 2.4rem;
+  border: 1px solid #aab7b3;
+  border-radius: .45rem;
+  padding: .42rem .55rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.annuary-export-form fieldset {
+  margin: .25rem 0 0;
+  min-width: 0;
+  border: 1px solid #d6ddd9;
+  border-radius: .5rem;
+  padding: .65rem;
+}
+.annuary-export-form [data-export-cancel] {
+  color: #23473e;
+  background: white;
+  border: 1px solid #789087;
+}
+.annuary-export-form [data-export-summary] { color: #52635b; }
+
+@media print {
+  .annuary-printed-part { width: 100%; height: auto; break-before: page; break-inside: avoid; }
+}

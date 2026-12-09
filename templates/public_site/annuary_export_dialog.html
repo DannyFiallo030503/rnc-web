@@ -1,0 +1,52 @@
+{% load i18n %}
+<dialog class="annuary-export-dialog" id="annuary-export-dialog" aria-labelledby="annuary-export-title">
+  <form method="dialog" class="annuary-export-form">
+    <h2 id="annuary-export-title">{% translate "Exportar tablas" %}</h2>
+    <label>{% translate "Formato" %}
+      <select name="format" autofocus>
+        <option value="pdf">PDF</option>
+        <option value="png">PNG</option>
+        <option value="svg">SVG</option>
+        <option value="xlsx">Excel</option>
+        <option value="csv">CSV</option>
+      </select>
+    </label>
+    <div data-export-pdf>
+      <label>{% translate "Distribución de PDF" %}
+        <select name="page_mode">
+          <option value="table">{% translate "Una tabla o parte por página" %}</option>
+          <option value="fit">{% translate "Varias tablas por página si caben" %}</option>
+        </select>
+      </label>
+      <label>{% translate "Orientación A4" %}
+        <select name="orientation">
+          <option value="landscape">{% translate "Horizontal" %}</option>
+          <option value="portrait">{% translate "Vertical" %}</option>
+        </select>
+      </label>
+    </div>
+    <div data-export-image hidden>
+      <label>{% translate "Agrupar imágenes" %}
+        <select name="grouping">
+          <option value="all">{% translate "Todas las tablas en una imagen" %}</option>
+          <option value="table">{% translate "Una imagen por tabla" %}</option>
+          <option value="sex">{% translate "Una imagen por sexo" %}</option>
+          <option value="custom">{% translate "Elegir grupos de tablas" %}</option>
+        </select>
+      </label>
+      <fieldset data-export-groups hidden>
+        <legend>{% translate "Grupo de cada tabla" %}</legend>
+        <p>{% translate "Escribe el mismo nombre para reunir tablas en una imagen." %}</p>
+        <div data-export-group-fields></div>
+      </fieldset>
+    </div>
+    <label>{% translate "Lugar de elaboración" %}
+      <input name="place" maxlength="120" placeholder="{% translate 'Ámbito de la consulta' %}">
+    </label>
+    <p data-export-summary aria-live="polite"></p>
+    <div class="actions">
+      <button type="submit">{% translate "Descargar" %}</button>
+      <button type="button" class="button-secondary" data-export-cancel>{% translate "Cancelar" %}</button>
+    </div>
+  </form>
+</dialog>

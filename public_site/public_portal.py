@@ -266,10 +266,10 @@ def about(request):
     return render(request, "public_site/about.html")
 
 
-def _export_query(output_format, matrix, table, payload, params):
+def _export_query(output_format, matrix, table, payload, params, *, annuary=None):
     if matrix:
-        return export_tables(output_format, matrix, str(payload["note"]), payload["filter_summary"])
-    return export_result(output_format, table, payload, params)
+        return export_tables(output_format, matrix)
+    return export_result(output_format, table, payload, params, annuary=annuary)
 
 
 def explorer(request):
@@ -512,7 +512,9 @@ def explorer(request):
                 sort_keys=True,
             ).encode()
         ).hexdigest()
-        cached = cache.get(cache_key)
+        report_matrix = annuary_matrix if output_format == "pdf" and not export_matrix else None
+        stamped_export = export_matrix is not None or report_matrix is not None
+        cached = None if stamped_export else cache.get(cache_key)
         if cached:
             response = HttpResponse(cached[0], content_type=cached[1])
             response["Content-Disposition"] = cached[2]
@@ -534,10 +536,10 @@ def explorer(request):
                     response["Retry-After"] = "60"
                     return _query_response(response)
             with GRAPH_LOCK:
-                response = _export_query(output_format, export_matrix, table, payload, params)
+                response = _export_query(output_format, export_matrix, table, payload, params, annuary=report_matrix)
         else:
             response = _export_query(output_format, export_matrix, table, payload, params)
-        if response.status_code == 200:
+        if response.status_code == 200 and not stamped_export:
             cache.set(
                 cache_key,
                 (response.content, response["Content-Type"], response["Content-Disposition"]),

@@ -247,12 +247,13 @@ function annuaryTables(release, original) {
     if (axes.length && showCombined) groups.push({
       path: [t(axes.length === 1 && axes[0] === "sex" && !values(params.sex).length ? "Ambos sexos" : "Total")], filters: {},
     });
-    const columns = [];
+    const columns = [], columnSexes = [];
     const cells = groups.flatMap(group => {
       const columnBase = intersectConditions(base, group.filters);
       const denominator = summary(release, intersectConditions(columnBase, totalFilters))[unit];
       const available = measures.filter(measure => measure !== "asr" || !group.filters.age_group || measures.length === 1);
       for (const measure of available) {
+        columnSexes.push(columnBase.sex?.length === 1 ? columnBase.sex[0] : "");
         columns.push([...group.path, ...Array(axes.length - group.path.length).fill(""), measureNames[measure]]);
       }
       return available.length ? [{columnBase, denominator, available}] : [];
@@ -266,7 +267,12 @@ function annuaryTables(release, original) {
         return group.available.map(measure => stats[measure] ?? null);
       })};
     }
+    const placeAxis = base.municipality?.length ? "municipality" : "territory";
+    const places = (base[placeAxis] || []).map(value => annuaryLabel(release, placeAxis, value));
     blocks.push({
+      place: params.table_place?.trim().slice(0, 120) || (places.length > 4
+        ? fmt("%(count)s territorios de la consulta", {count: places.length}) : places.join(", ") || t("Cuba")),
+      column_sexes: columnSexes,
       label: panel.label, rank: rankLabel, headers: annuaryHeaders(columns), columns, rows: selected.map(displayRow),
       total: displayRow({label: t("Total"), key: totalCode, filters: totalFilters}), hidden: ranked.length - selected.length,
     });
