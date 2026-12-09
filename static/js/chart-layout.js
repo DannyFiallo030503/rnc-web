@@ -11,8 +11,9 @@
     if (line) lines.push(line);
     return lines.length ? lines : [""];
   };
-  function prepare(canvas, kind, labels) {
+  function prepare(canvas, kind, labels, fixed = false) {
     const horizontal = ["bar", "ranking", "strip", "swarm"].includes(kind) || (["grouped", "stacked", "percent"].includes(kind) && labels.length > 10);
+    if (fixed) return {horizontal, wrapped: labels.map(label => wrap(label, 40)), pixelRatio: 1};
     const frame = canvas.parentElement;
     let viewport = frame.parentElement;
     if (!viewport.classList.contains("chart-scroll")) {
@@ -33,14 +34,33 @@
     frame.style.maxWidth = "none"; frame.style.margin = "0";
     return {horizontal, wrapped, pixelRatio:Math.min(window.devicePixelRatio || 1, 16000 / parseFloat(frame.style.height), 16000 / Math.max(width, minWidth))};
   }
-  function composition(labels, datasets, otherLabel) {
-    if (labels.length <= 8) return {labels, datasets, grouped: false};
-    const order = labels.map((label, index) => ({label, index, value: Number(datasets[0].data[index])})).sort((a,b) => b.value-a.value);
-    return {
-      labels: [...order.slice(0,7).map(item => item.label), otherLabel],
-      datasets: datasets.map(dataset => ({...dataset, data:[...order.slice(0,7).map(item => dataset.data[item.index]), order.slice(7).reduce((sum,item) => sum + Number(dataset.data[item.index]),0)]})),
-      grouped: true,
-    };
+  const displaySize = 10;
+  function slice(payload, start = 0, stop = displaySize) {
+    const indices = [];
+    for (let index = start; index < Math.min(stop, payload.labels.length); index++) indices.push(index);
+    if (["period", "age_group"].includes(payload.dimension)) {
+      indices.sort((a, b) => Number.parseInt(payload.category_keys[a], 10) - Number.parseInt(payload.category_keys[b], 10));
+    } else if (payload.category_order === "code" && ["site", "site_group"].includes(payload.dimension)) {
+      indices.sort((a, b) => {
+        const first = payload.category_keys[a], second = payload.category_keys[b];
+        return first < second ? -1 : first > second ? 1 : 0;
+      });
+    }
+    const datasets = payload.datasets.map(dataset => ({
+      ...dataset,
+      data: indices.map((index, position) => {
+        const point = dataset.data[index];
+        return ["strip", "swarm"].includes(payload.type) ? {...point, y: position + point.y - index} : point;
+      }),
+    }));
+    return {...payload, labels: indices.map(index => payload.labels[index]), datasets,
+      map_values: payload.map_values && indices.map(index => payload.map_values[index])};
   }
-  window.RncChartLayout = {wrap, prepare, composition};
+
+  function range(start, stop, total) {
+    const t = window.gettext || (value => value);
+    return t("Categorías %(first)s–%(last)s de %(total)s").replace("%(first)s", start + 1).replace("%(last)s", stop).replace("%(total)s", total);
+  }
+
+  window.RncChartLayout = {wrap, prepare, slice, range, displaySize};
 })();

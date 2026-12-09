@@ -232,6 +232,8 @@
       y += part.context.length * 17 + 4;
       lines(part.caption, x, y + 14, {size: 14, height: 20, bold: true});
       y += part.caption.length * 20;
+      lines(part.legend, x, y + 11, {size: 11, height: 15, fill: "#52635b"});
+      y += 15 * part.legend.length;
       if (part.continuation) lines([part.continuation], x, y + 12, {size: 11});
       y += 22;
 
@@ -276,8 +278,6 @@
       }
       y += 20;
       lines(part.stamp, x, y, {size: 11, height: 15, bold: true});
-      y += 15 * part.stamp.length;
-      lines(part.legend, x, y, {size: 11, height: 15, fill: "#52635b"});
       origin += part.height + GAP;
     }
     return graphic;

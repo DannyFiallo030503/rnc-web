@@ -148,7 +148,12 @@
       time.dateTime = matrix.created_at;
       const info = node("p", undefined, "annuary-stamp");
       info.append(time);
-      footer.append(info, ...block.legend.map(line => node("p", line)));
+      if (block.legend.length) {
+        const notes = node("div", undefined, "annuary-notes");
+        notes.append(...block.legend.map(line => node("p", line)));
+        panel.append(notes);
+      }
+      footer.append(info);
       panel.append(createTable(matrix, block), footer);
     }
     const script = node("script", JSON.stringify(matrix));
@@ -174,7 +179,7 @@
     }));
   }
 
-  window.RncAnnuaryView = {keys, fillForm, render, createTable, sections, number, readStampedMatrix};
+  window.RncAnnuaryView = {keys, fillForm, render, createTable, sections, number, stamp, readStampedMatrix};
   document.querySelectorAll(".annuary-result").forEach(readStampedMatrix);
   document.addEventListener("formdata", event => {
     if (event.target.id === "query-form" && event.formData.has("format")) {

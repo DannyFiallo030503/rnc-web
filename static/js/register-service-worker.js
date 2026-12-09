@@ -67,7 +67,9 @@ if ("serviceWorker" in navigator) {
           type: "rnc-language",
           language,
           revision,
-          offlineUnavailable: document.documentElement.dataset.offlineUnavailable || "",
+          offlineUnavailable: language === document.documentElement.lang
+            ? document.documentElement.dataset.offlineUnavailable || ""
+            : "",
         };
         if (typeof MessageChannel === "undefined") {
           worker.postMessage(message);

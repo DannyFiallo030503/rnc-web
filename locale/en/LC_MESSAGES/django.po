@@ -4160,3 +4160,56 @@ msgstr "Title"
 
 msgid "VH (%)"
 msgstr "VH (%)"
+msgid "Categorías %(first)s–%(last)s de %(total)s"
+msgstr "Categories %(first)s–%(last)s of %(total)s"
+
+msgid "La composición se calcula sobre las categorías mostradas."
+msgstr "Composition is calculated from the categories shown."
+
+msgid "Sin datos mostrados"
+msgstr "No data shown"
+
+msgid "Gris: sin datos mostrados"
+msgstr "Gray: no data shown"
+
+msgid "Exportar gráficos"
+msgstr "Export charts"
+
+msgid ""
+"Los valores por provincia aparecen en la tabla de resultados. Gris: sin "
+"datos mostrados."
+msgstr ""
+"Provincial values are available in the results table. Gray: no data shown."
+
+msgid "No hay valores positivos en este bloque."
+msgstr "This group has no positive values."
+
+msgid "No hay categorías restantes para exportar."
+msgstr "No remaining categories to export."
+
+msgid "Categorías a exportar"
+msgstr "Categories to export"
+
+msgid "Las que se muestran"
+msgstr "Categories shown"
+
+msgid "Las restantes"
+msgstr "Remaining categories"
+
+msgid "Todas las categorías"
+msgstr "All categories"
+
+msgid "Categorías por gráfico"
+msgstr "Categories per chart"
+
+msgid "Incluir la tabla de la consulta"
+msgstr "Include the query table"
+
+msgid "Orden del gráfico"
+msgstr "Chart order"
+
+msgid "Mayor a menor"
+msgstr "Highest to lowest"
+
+msgid "Código tumoral (CIE-10 o CICN)"
+msgstr "Tumor code (ICD-10 or ICCC)"

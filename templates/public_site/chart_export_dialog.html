@@ -1,0 +1,31 @@
+{% load i18n %}
+<dialog class="annuary-export-dialog" id="chart-export-dialog" aria-labelledby="chart-export-title">
+  <form method="dialog" class="annuary-export-form">
+    <h2 id="chart-export-title">{% translate "Exportar gráficos" %}</h2>
+    <label>{% translate "Formato" %}
+      <select name="format" autofocus>
+        <option value="png">{% translate "PNG" %}</option>
+        <option value="svg">{% translate "SVG" %}</option>
+        <option value="pdf">{% translate "PDF" %}</option>
+      </select>
+    </label>
+    <label>{% translate "Categorías a exportar" %}
+      <select name="scope">
+        <option value="visible">{% translate "Las que se muestran" %}</option>
+        <option value="remaining">{% translate "Las restantes" %}</option>
+        <option value="all">{% translate "Todas las categorías" %}</option>
+      </select>
+    </label>
+    <label data-chart-size hidden>{% translate "Categorías por gráfico" %}
+      <input type="number" name="size" min="1" max="20" step="1" value="10" required>
+    </label>
+    <label data-chart-annex hidden>
+      <span><input type="checkbox" name="append_table" checked> {% translate "Incluir la tabla de la consulta" %}</span>
+    </label>
+    <p data-export-summary aria-live="polite"></p>
+    <div class="actions">
+      <button type="submit">{% translate "Descargar" %}</button>
+      <button type="button" class="button-secondary" data-export-cancel>{% translate "Cancelar" %}</button>
+    </div>
+  </form>
+</dialog>

@@ -1,15 +1,15 @@
 "use strict";
 (() => {
-  function render(payload, canvas) {
+  function render(payload, canvas, fixed = false) {
   if (!canvas || typeof Chart === "undefined") return null;
   Chart.getChart(canvas)?.destroy();
 const t = message => window.gettext ? window.gettext(message) : message;
 const plural = (singular, many, count) => window.ngettext ? window.ngettext(singular, many, count) : (count === 1 ? singular : many);
-  const colors = ["#177c70", "#df785d", "#778fb5", "#b89b52", "#8c78ad", "#65a3a5", "#bd7795", "#809763"];
+  const colors = ["#177c70", "#df785d", "#778fb5", "#b89b52", "#8c78ad", "#65a3a5", "#bd7795", "#809763", "#66483e", "#456b98"];
   const kind = payload.type;
   const line = ["line", "trend", "curve"].includes(kind);
   const circular = ["pie", "doughnut"].includes(kind);
-  const layout = window.RncChartLayout.prepare(canvas, kind, payload.labels);
+  const layout = window.RncChartLayout.prepare(canvas, kind, payload.labels, fixed);
   const horizontal = layout.horizontal;
   const scatter = kind === "scatter";
   const points = scatter || ["strip", "swarm"].includes(kind);
@@ -104,14 +104,14 @@ const numberFormat = new Intl.NumberFormat(document.documentElement.lang || "es"
     },
     plugins: [valueLabels],
     options: {
-      responsive: true, maintainAspectRatio: false, devicePixelRatio:layout.pixelRatio,
+      responsive: !fixed, maintainAspectRatio: false, devicePixelRatio:layout.pixelRatio,
       locale: document.documentElement.lang || "es",
       indexAxis: horizontal ? "y" : "x",
-      animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : {duration: 250},
+      animation: fixed || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : {duration: 250},
       plugins: {
         legend: {display: circular || payload.datasets.length > 1, position: "bottom", labels: {generateLabels: chart => (circular ? Chart.overrides[kind].plugins.legend.labels.generateLabels : Chart.defaults.plugins.legend.labels.generateLabels)(chart).map(item => ({...item, text: item.text.length > 36 ? item.text.slice(0,33) + "…" : item.text}))}, onHover: (_event,item) => {canvas.title = circular ? payload.labels[item.index] : item.text;}, onLeave: () => {canvas.title = "";}},
         title: {display: true, text: [metricLabel, unitLabel].filter(Boolean).join(" · "), color: "#183f39", font: {size: 17}},
-        subtitle: {display: true, text: [dimensionLabel, ...window.RncChartLayout.wrap(payload.filter_summary || payload.note || "", 90)].filter(Boolean), color: "#526963", font: {size: 12}},
+        subtitle: {display: true, text: [dimensionLabel, payload.block_label, ...window.RncChartLayout.wrap(payload.filter_summary || payload.note || "", 90)].filter(Boolean), color: "#526963", font: {size: 12}},
         tooltip: scatter ? {callbacks: {
           title: items => {
             const categories=items[0]?.raw?.categories || [];
@@ -150,7 +150,7 @@ const numberFormat = new Intl.NumberFormat(document.documentElement.lang || "es"
     },
   });
   // Recompute when an initially off-screen canvas first becomes visible.
-  if ("IntersectionObserver" in window) {
+  if (!fixed && "IntersectionObserver" in window) {
     const observer=new IntersectionObserver(entries=>{
       if(entries.some(entry=>entry.isIntersecting)) { chart.resize();chart.update("none");observer.disconnect(); }
     },{threshold:0.05});
@@ -158,7 +158,10 @@ const numberFormat = new Intl.NumberFormat(document.documentElement.lang || "es"
   }
   return chart;
   }
-  window.RncCharts = {render};
-  const element = document.getElementById("chart-payload"), canvas = document.getElementById("result-chart");
-  if (element && canvas) render(JSON.parse(element.textContent),canvas);
+  function renderResult(root = document) {
+    const element = root.querySelector("#chart-payload"), canvas = root.querySelector("#result-chart");
+    if (element && canvas) return render(window.RncChartLayout.slice(JSON.parse(element.textContent)), canvas);
+  }
+  window.RncCharts = {render, renderResult};
+  renderResult();
 })();

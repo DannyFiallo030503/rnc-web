@@ -42,6 +42,8 @@ def _apply_export_font_fallback(figure):
 
 
 def export_result(fmt, table, payload, params, *, annuary=None):
+    from .chart_series import chart_range, chart_stamp, export_slices, slice_chart
+
     filename = str(_("rnc-query"))
     caveat = (
         _("Fuente: BD_2022 y población municipal de 2022. ")
@@ -164,7 +166,7 @@ def export_result(fmt, table, payload, params, *, annuary=None):
 
         def draw_chart(labels, datasets, chart_table, page_label=""):
             kind = params["chart"]
-            horizontal = kind in {"bar", "ranking", "strip", "swarm"} or (kind in {"grouped", "stacked", "percent"} and len(payload["labels"]) > 10)
+            horizontal = kind in {"bar", "ranking", "strip", "swarm"} or (kind in {"grouped", "stacked", "percent"} and len(labels) > 10)
             wrapped = ["\n".join(textwrap.wrap(str(label), 44)) for label in labels]
             row_inches = [max(1, label.count("\n") + 1) * .19 + .20 for label in wrapped]
             width = 17 if horizontal else min(36, max(12, len(labels) * .65)) if kind in {"line", "trend", "curve", "grouped", "stacked", "percent"} else 12
@@ -172,7 +174,6 @@ def export_result(fmt, table, payload, params, *, annuary=None):
             figure = Figure(figsize=(width, height))
             FigureCanvasAgg(figure)
             axes = figure.subplots()
-            kind = params["chart"]
             colors = [
                 "#177c70",
                 "#de765c",
@@ -182,6 +183,8 @@ def export_result(fmt, table, payload, params, *, annuary=None):
                 "#60a2a2",
                 "#bb7792",
                 "#7c9561",
+                "#a25d3b",
+                "#526d8b",
             ]
             def number_label(value):
                 numeric = float(value)
@@ -197,7 +200,7 @@ def export_result(fmt, table, payload, params, *, annuary=None):
                 from matplotlib.path import Path as PlotPath
                 from matplotlib.patches import PathPatch, Patch
                 from .province_map import geometries, map_context, COLORS
-                context = map_context(chart_table)
+                context = map_context(chart_table, payload.get("map_range"))
                 by_name = {region["name"]: region for region in context["regions"]}
                 ratio = math.cos(math.radians(22.5))
                 for region in geometries():
@@ -212,7 +215,7 @@ def export_result(fmt, table, payload, params, *, annuary=None):
                 axes.set_axis_off()
                 minimum, maximum = context["minimum"], context["maximum"]
                 handles = [Patch(facecolor=color, label=f"{number_label(minimum + (maximum-minimum)*i/5)}–{number_label(minimum + (maximum-minimum)*(i+1)/5)}") for i, color in enumerate(COLORS)]
-                handles.append(Patch(facecolor="#dedede", label=str(_("Sin datos"))))
+                handles.append(Patch(facecolor="#dedede", label=str(_("Sin datos mostrados"))))
                 axes.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, -.12), ncol=3, fontsize=8)
                 axes.text(.5, -.23, "geoBoundaries · © OpenStreetMap contributors / Wambacher · ODbL 1.0 · 2017", transform=axes.transAxes, ha="center", fontsize=8)
             elif kind == "table":
@@ -257,16 +260,22 @@ def export_result(fmt, table, payload, params, *, annuary=None):
                         else f"{number_label(value)}\n({pct:.1f}%)"
                     )
 
-                _wedges, _texts, pie_labels = axes.pie(
-                    pie_values,
-                    labels=None,
-                    autopct=pie_label,
-                    colors=colors,
-                    wedgeprops={"width": 0.45} if kind == "doughnut" else None,
-                )
-                axes.legend(_wedges, ["\n".join(textwrap.wrap(str(label), 26)) for label in labels], loc="center left", bbox_to_anchor=(1, .5), fontsize=9)
-                for index, text in enumerate(pie_labels):
-                    text.set_color("#ffffff" if index == 0 else "#183f39")
+                if not any(pie_values):
+                    axes.set_axis_off()
+                    axes.text(.5, .5, _("No hay valores positivos en este bloque."),
+                              transform=axes.transAxes, ha="center")
+                    axes.text(.5, .4, "\n".join(wrapped), transform=axes.transAxes, ha="center", va="top")
+                else:
+                    _wedges, _texts, pie_labels = axes.pie(
+                        pie_values,
+                        labels=None,
+                        autopct=pie_label,
+                        colors=colors,
+                        wedgeprops={"width": 0.45} if kind == "doughnut" else None,
+                    )
+                    axes.legend(_wedges, ["\n".join(textwrap.wrap(str(label), 26)) for label in labels], loc="center left", bbox_to_anchor=(1, .5), fontsize=9)
+                    for index, text in enumerate(pie_labels):
+                        text.set_color("#ffffff" if index == 0 else "#183f39")
             elif kind in {"bar", "ranking"}:
                 bars = axes.barh(range(len(labels)), datasets[0]["data"], color=colors[0])
                 axes.set_yticks(range(len(labels)), wrapped, fontsize=9)
@@ -390,48 +399,47 @@ def export_result(fmt, table, payload, params, *, annuary=None):
             axes.set_title(payload["dimension_label"])
             figure.suptitle("RNC / Cuba · " + payload["metric"] + " · " + payload["unit"], fontsize=15, y=1-.22/figure.get_figheight(), va="top")
             width, height = figure.get_size_inches()
-            footer = "\n".join(textwrap.wrap(str(payload["note"]) + " · " + str(payload["filter_summary"]) + " · " + str(caveat) + " · " + str(payload.get("display_note", "")), max(90, int(width * 12))))
-            footer_inches = max(.9, .14 * len(footer.splitlines()) + .3)
-            figure.subplots_adjust(left=5.9 / width if horizontal else .08, right=.95 if kind not in {"pie", "doughnut"} else .66, top=1-.95/height, bottom=footer_inches/height)
+            stamp = payload.get("created_label") or chart_stamp()["created_label"]
+            description = " · ".join(str(value) for value in (
+                payload.get("filter_summary"), payload.get("composition_note"), page_label,
+            ) if value)
+            summary = "\n".join(textwrap.wrap(description, max(65, int(width * 13))))
+            info_height = .78 + .13 * len(summary.splitlines())
+            bottom = 1.9 if kind == "map" else .9
+            figure.subplots_adjust(left=5.9 / width if horizontal else .08,
+                                   right=.95 if kind not in {"pie", "doughnut"} else .66,
+                                   top=1 - info_height / height, bottom=bottom / height)
             if horizontal:
                 axes.set_ylim(len(labels)-.4, -.6)
                 axes.grid(axis="x", alpha=.15)
                 axes.set_axisbelow(True)
             if kind not in {"map", "table", "pie", "doughnut"} and not horizontal:
                 axes.tick_params(axis="x", labelsize=9)
-            note = payload["note"] + " · " + payload["filter_summary"] + " · " + caveat
-            if params["chart"] == "scatter":
-                note += " · " + str(_("El tamaño o rótulo del punto indica cuántas categorías coinciden en las mismas coordenadas."))
-            figure.text(
-                0.5, .18 / height,
-                footer,
-                ha="center", va="bottom", fontsize=7, parse_math=False,
-            )
-            if page_label:
-                axes.set_title(str(payload["dimension_label"]) + " · " + page_label)
+            if summary:
+                figure.text(.5, 1 - .52 / height, summary, ha="center", va="top", fontsize=8, parse_math=False)
+            figure.text(.5, .18 / height, stamp, ha="center", va="bottom", fontsize=8, parse_math=False)
             _apply_export_font_fallback(figure)
             return figure
 
-        figure = draw_chart(payload["labels"], payload["datasets"], table)
+        ranges = export_slices(len(table), payload.get("export_scope", "visible"), payload.get("export_size", 10))
+        if not ranges:
+            return HttpResponse(_("No hay categorías restantes para exportar."), status=400)
+
+        def figures():
+            for first, last in ranges:
+                page, chart_table = slice_chart(payload, table, first, last)
+                label = chart_range(first, last, len(table)) if len(table) > last or first else ""
+                figure = draw_chart(page["labels"], page["datasets"], chart_table, label)
+                yield figure
+                figure.clear()
+
         output = io.BytesIO()
         if fmt == "pdf":
             from matplotlib.backends.backend_pdf import PdfPages
 
             with PdfPages(output) as pdf:
-                split_chart = params["chart"] in {"bar", "ranking", "strip", "swarm", "grouped", "stacked", "percent", "table"} and len(payload["labels"]) > 20
-                if split_chart:
-                    for first in range(0, len(payload["labels"]), 20):
-                        end = min(first + 20, len(payload["labels"]))
-                        sliced = [{**dataset, "data": dataset["data"][first:end]} for dataset in payload["datasets"]]
-                        if params["chart"] in {"strip", "swarm"}:
-                            sliced = [{**dataset, "data": [{**point, "y": point["y"]-first} for point in dataset["data"]]} for dataset in sliced]
-                        page = draw_chart(payload["labels"][first:end], sliced, table[first:end], f"{first+1}–{end} / {len(payload['labels'])}")
-                        if params["chart"] in {"bar", "ranking", "strip", "swarm", "grouped", "stacked", "percent"}:
-                            page.axes[0].set_xlim(figure.axes[0].get_xlim())
-                        pdf.savefig(page)
-                        page.clear()
-                else:
-                    pdf.savefig(figure)
+                for page in figures():
+                    pdf.savefig(page)
                 if annuary:
                     from .annuary_exports import append_table_pages
 
@@ -484,37 +492,45 @@ def export_result(fmt, table, payload, params, *, annuary=None):
                                 cell.set_facecolor("#f0f5f1" if row % 2 else "white")
                         detail.text(
                             0.94,
-                            0.05,
+                            0.92,
                             str(_("Detalle %(page)s")) % {"page": page_index + 1},
                             ha="right",
                             fontsize=8,
                             color="#60756b",
                         )
+                        detail.text(.5, .025, payload["created_label"], ha="center", fontsize=8)
                         _apply_export_font_fallback(detail)
                         pdf.savefig(detail)
         else:
-            context_text = payload["note"] + " · " + payload["filter_summary"]
-            if fmt == "svg":
-                import matplotlib
+            import math
+            from zipfile import ZipFile, ZIP_DEFLATED
 
-                with matplotlib.rc_context({"svg.fonttype": "none"}):
-                    figure.savefig(
-                        output,
-                        format=fmt,
-                        dpi=160,
-                        metadata={"Description": context_text},
-                    )
+            def write_image(figure, target):
+                if fmt == "svg":
+                    import matplotlib
+
+                    with matplotlib.rc_context({"svg.fonttype": "none"}):
+                        figure.savefig(target, format=fmt, dpi=160)
+                else:
+                    width, height = figure.get_size_inches()
+                    dpi = min(160, 16000 / max(width, height), math.sqrt(40000000 / (width * height)))
+                    figure.savefig(target, format=fmt, dpi=dpi)
+
+            if len(ranges) == 1:
+                figure = next(figures())
+                write_image(figure, output)
+                figure.clear()
             else:
-                import math
-                width, height = figure.get_size_inches()
-                dpi = min(160, 16000 / max(width, height), math.sqrt(40000000 / (width * height)))
-                figure.savefig(output, format=fmt, dpi=dpi)
+                with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
+                    for index, figure in enumerate(figures(), start=1):
+                        part = io.BytesIO()
+                        write_image(figure, part)
+                        archive.writestr(f"rnc-grafico-{index:02}.{fmt}", part.getvalue())
+                fmt = "zip"
         response = HttpResponse(
             output.getvalue(),
             content_type={
-                "png": "image/png",
-                "svg": "image/svg+xml",
-                "pdf": "application/pdf",
+                "png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf", "zip": "application/zip",
             }[fmt],
         )
     else:

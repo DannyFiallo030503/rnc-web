@@ -712,3 +712,30 @@ msgstr ""
 
 msgid "— indica un cálculo no disponible."
 msgstr "— indica un cálculo no disponible."
+msgid "Categorías %(first)s–%(last)s de %(total)s"
+msgstr "Categorías %(first)s–%(last)s de %(total)s"
+
+msgid "La composición se calcula sobre las categorías mostradas."
+msgstr "La composición se calcula sobre las categorías mostradas."
+
+msgid "Sin datos mostrados"
+msgstr "Sin datos mostrados"
+
+msgid "Gris: sin datos mostrados"
+msgstr "Gris: sin datos mostrados"
+
+msgid "Exportar gráficos"
+msgstr "Exportar gráficos"
+
+msgid "%(count)s gráficos, uno por página."
+msgstr "%(count)s gráficos, uno por página."
+
+msgid "Un gráfico."
+msgstr "Un gráfico."
+
+msgid "%(count)s gráficos en un ZIP."
+msgstr "%(count)s gráficos en un ZIP."
+
+#: static/js/query-navigation.js:147
+msgid "No se pudo actualizar la consulta."
+msgstr "No se pudo actualizar la consulta."
