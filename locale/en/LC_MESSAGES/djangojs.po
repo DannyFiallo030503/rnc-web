@@ -4483,3 +4483,9 @@ msgstr "No split by sex"
 
 msgid "No se pudo generar el archivo."
 msgstr "Could not create the file."
+
+msgid "Gris: sin datos"
+msgstr "Gray: no data"
+
+msgid "Población"
+msgstr "Population"

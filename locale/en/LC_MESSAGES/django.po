@@ -4115,3 +4115,48 @@ msgstr "Could not create the file."
 
 msgid "Fecha de publicación"
 msgstr "Publication date"
+
+msgid "Aplicar filtros"
+msgstr "Apply filters"
+
+msgid "CSV"
+msgstr "CSV"
+
+msgid "Descargar"
+msgstr "Download"
+
+msgid "Formato no admitido."
+msgstr "Unsupported format."
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid "Población"
+msgstr "Population"
+
+msgid "SCD (%)"
+msgstr "SCD (%)"
+
+msgid "SVG"
+msgstr "SVG"
+
+msgid "TAM"
+msgstr "TAM"
+
+msgid "TC"
+msgstr "TC"
+
+msgid "TE"
+msgstr "TE"
+
+msgid "Tasa ajustada"
+msgstr "Adjusted rate"
+
+msgid "Título"
+msgstr "Title"
+
+msgid "VH (%)"
+msgstr "VH (%)"

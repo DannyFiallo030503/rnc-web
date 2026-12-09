@@ -150,7 +150,7 @@
       path.setAttribute("fill", colors[bin] || "#dedede");
       path.dataset.mapBin = bin;
       const title = document.createElementNS(svg.namespaceURI, "title");
-      title.textContent = `${region.name}: ${number(value)}`;
+      title.textContent = [region.name, number(value)].join(": ");
       path.append(title);
       svg.append(path);
     }
