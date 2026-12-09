@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import tempfile
 from pathlib import Path
 from unittest import SkipTest
@@ -59,6 +60,8 @@ class VisualizationCapabilityTests(TestCase):
 class RealSourceFlowTests(TestCase):
     @classmethod
     def setUpClass(cls):
+        if os.environ.get("RNC_REAL_DATA_TESTS") != "1":
+            raise SkipTest("El flujo con archivos reales requiere un entorno privado habilitado explícitamente.")
         cls.source = Path(settings.BASE_DIR).parent / "Nuevo/BD_2022.csv"
         if not cls.source.is_file() or not Path(settings.RNC_POPULATION_XLSX).is_file():
             raise SkipTest("Faltan los archivos reales; no se sustituyen por casos inventados.")

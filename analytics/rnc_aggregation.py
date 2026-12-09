@@ -11,6 +11,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from django.utils.translation import gettext as _
 from .rnc_input import age_group, behavior_is_included, incidence_year, municipality_code, province_code, site_code
 from .catalogs import TERRITORIES
 from .standard import AGE_STANDARD_ID, AGE_STANDARD_WEIGHTS
@@ -52,7 +53,7 @@ def read_census_population(path):
     header = next(sheet.iter_rows(min_row=1, max_row=1, values_only=True))
     if tuple(header[2:9]) != ("Provincia", "GrupoEdad", "Edad", "Municipio", "CodigoMunicipio", "Sexo", "Poblacion"):
         workbook.close()
-        raise ValueError("El Excel no corresponde al esquema poblacional revisado.")
+        raise ValueError(_("El Excel no corresponde al esquema poblacional revisado."))
     totals = defaultdict(float)
     municipality_names = {}
     seen = 0
@@ -70,17 +71,17 @@ def read_census_population(path):
             municipality = str(int(code))
             sex_label = SEX_LABELS.get(str(int(sex)))
             if sex_label is None:
-                raise ValueError("El Excel poblacional contiene un código de sexo no reconocido.")
+                raise ValueError(_("El Excel poblacional contiene un código de sexo no reconocido."))
             source_key = (province_code_value, municipality, str(age), sex_label)
             if source_key in source_keys or not municipality.startswith(province_code_value) or population < 0:
-                raise ValueError("El Excel poblacional contiene estratos repetidos o incompatibles.")
+                raise ValueError(_("El Excel poblacional contiene estratos repetidos o incompatibles."))
             source_keys.add(source_key)
             try:
                 age_value = int(age)
             except (TypeError, ValueError):
                 age_label = " ".join(str(age).strip().upper().split())
                 if age_label != "85 MAS":
-                    raise ValueError("El Excel de población contiene un grupo de edad no reconocido.")
+                    raise ValueError(_("El Excel de población contiene un grupo de edad no reconocido."))
                 age_value = 85
             age_band = "85+" if age_value >= 85 else f"{(age_value // 5) * 5}-{(age_value // 5) * 5 + 4}"
             key = ("2022", province_code_value, municipality, sex_label, age_band)
@@ -90,7 +91,7 @@ def read_census_population(path):
     finally:
         workbook.close()
     if not seen or not totals:
-        raise ValueError("El bloque municipal de población no contiene estratos utilizables.")
+        raise ValueError(_("El bloque municipal de población no contiene estratos utilizables."))
     strata = [
         {**dict(zip(POPULATION_FIELDS, key)), "population": value}
         for key, value in totals.items()
@@ -101,10 +102,10 @@ def read_census_population(path):
 def _normalize_case(row):
     year = str(incidence_year(row))
     if year != "2022":
-        raise ValueError("La población suministrada solo corresponde al año 2022.")
+        raise ValueError(_("La población suministrada solo corresponde al año 2022."))
     source_sex = str(row["SEXO"]).strip()
     if source_sex not in SEX_LABELS:
-        raise ValueError("SEXO contiene un código fuera del diccionario documentado.")
+        raise ValueError(_("SEXO contiene un código fuera del diccionario documentado."))
     age = int(row["EDAD"])
     if not behavior_is_included(row):
         return None
@@ -114,7 +115,7 @@ def _normalize_case(row):
     code_system = "CICN" if age < 20 else "C10"
     location = str(site_code(row)).strip()
     if not location:
-        raise ValueError(f"Falta el campo {code_system} aplicable a la edad.")
+        raise ValueError(_("Falta el campo %(field)s aplicable a la edad.") % {"field": code_system})
     classification = classify(row)
     category = classification["category"]
     stage_eligible = age >= 20 and not (category.startswith("C") and (81 <= int(category[1:]) <= 86 or 91 <= int(category[1:]) <= 96))
@@ -160,9 +161,9 @@ def build_real_aggregate(clean_csv, population_xlsx, *, release_id, title):
                 unmatched_population += 1
             case_rows.append(normalized)
     if not case_rows:
-        raise ValueError("No hay casos elegibles para construir el agregado.")
+        raise ValueError(_("No hay casos elegibles para construir el agregado."))
     if unmatched_population:
-        raise ValueError("Hay estratos de casos sin correspondencia de población.")
+        raise ValueError(_("Hay estratos de casos sin correspondencia de población."))
 
     # NOCASO is the person key confirmed by the responsible user on 12-11-2026.
     # Sets stay private; only their cardinalities enter the public cube.

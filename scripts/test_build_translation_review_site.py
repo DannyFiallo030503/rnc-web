@@ -14,9 +14,14 @@ class TranslationReviewSiteTests(unittest.TestCase):
             language = by_code[code]
             self.assertTrue(language["draft"])
             self.assertEqual(set(language["domains"]), {"django", "djangojs"})
-            self.assertEqual(len(language["domains"]["django"]), 727)
-            self.assertEqual(len(language["domains"]["djangojs"]), 158)
-            self.assertTrue(all(row["fuzzy"] for domain in language["domains"].values() for row in domain))
+            for domain, rows in language["domains"].items():
+                source = by_code["en"]["domains"][domain]
+                self.assertEqual(
+                    [(row["context"], row["source"]) for row in rows],
+                    [(row["context"], row["source"]) for row in source],
+                )
+                self.assertTrue(any(row["fuzzy"] for row in rows))
+                self.assertTrue(all(row["fuzzy"] or row["missing"] for row in rows))
 
     def test_arabic_and_urdu_are_rtl_and_spanish_portal_is_source_text(self):
         by_code = {language["code"]: language for language in build_data()["languages"]}

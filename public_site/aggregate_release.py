@@ -12,6 +12,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 FIELDS = ("period", "territory", "municipality", "sex", "age_group", "site")
 STRATUM = ("period", "territory", "sex", "age_group")
@@ -42,11 +43,11 @@ def prepare_release(delivery):
     from analytics.rnc_aggregation import build_real_aggregate
 
     if delivery.report.get("synthetic") is not False or not delivery.storage_key:
-        raise ValueError("Solo se puede publicar una entrega real validada.")
+        raise ValueError(_("Solo se puede publicar una entrega real validada."))
     private_root = Path(settings.PRIVATE_STORAGE_ROOT).resolve()
     source = (private_root / delivery.storage_key).resolve()
     if private_root not in source.parents or not source.is_file():
-        raise ValueError("No se encontró el archivo real en almacenamiento privado.")
+        raise ValueError(_("No se encontró el archivo real en almacenamiento privado."))
     payload = build_real_aggregate(
         source,
         settings.RNC_POPULATION_XLSX,
@@ -60,7 +61,7 @@ def prepare_release(delivery):
     root = Path(settings.PUBLIC_RELEASE_ROOT)
     release_id = str(delivery.pk)
     if not re.fullmatch(r"[0-9a-fA-F-]{36}", release_id):
-        raise ValueError("Identificador de publicación inválido.")
+        raise ValueError(_("Identificador de publicación inválido."))
     digest = _atomic_json(root / f"{release_id}.json.gz", payload, compressed=True)
     return {"release_id": release_id, "sha256": digest, "encoding": "gzip"}
 
