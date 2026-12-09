@@ -580,7 +580,8 @@ def explorer(request):
     return _query_response(
         render(
             request,
-            "public_site/explorer.html",
+            "public_site/explorer_workspace.html" if request.headers.get("X-RNC-Query") == "workspace"
+            else "public_site/explorer.html",
             {
                 "form": form,
                 "filters": params,

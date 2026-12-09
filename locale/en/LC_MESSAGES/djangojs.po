@@ -4512,3 +4512,7 @@ msgstr "One chart."
 
 msgid "%(count)s gráficos en un ZIP."
 msgstr "%(count)s charts in one ZIP file."
+
+#: static/js/query-navigation.js:147
+msgid "No se pudo actualizar la consulta."
+msgstr "Could not update the query."

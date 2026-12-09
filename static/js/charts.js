@@ -158,7 +158,10 @@ const numberFormat = new Intl.NumberFormat(document.documentElement.lang || "es"
   }
   return chart;
   }
-  window.RncCharts = {render};
-  const element = document.getElementById("chart-payload"), canvas = document.getElementById("result-chart");
-  if (element && canvas) render(window.RncChartLayout.slice(JSON.parse(element.textContent)), canvas);
+  function renderResult(root = document) {
+    const element = root.querySelector("#chart-payload"), canvas = root.querySelector("#result-chart");
+    if (element && canvas) return render(window.RncChartLayout.slice(JSON.parse(element.textContent)), canvas);
+  }
+  window.RncCharts = {render, renderResult};
+  renderResult();
 })();

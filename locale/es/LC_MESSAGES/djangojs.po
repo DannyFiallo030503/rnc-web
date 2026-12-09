@@ -735,3 +735,7 @@ msgstr "Un gráfico."
 
 msgid "%(count)s gráficos en un ZIP."
 msgstr "%(count)s gráficos en un ZIP."
+
+#: static/js/query-navigation.js:147
+msgid "No se pudo actualizar la consulta."
+msgstr "No se pudo actualizar la consulta."

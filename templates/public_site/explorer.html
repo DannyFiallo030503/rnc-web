@@ -1,60 +1,6 @@
 {% extends "base_public.html" %}
-{% load i18n locale_format %}
 {% block content %}
-{% if not delivery %}<section class="panel empty-state" role="status"><h2>{% translate "No hay resultados" %}</h2><p>{% translate "Actualmente no hay un corte publicado. Las consultas y descargas estarán disponibles cuando se publique una nueva versión." %}</p></section>{% else %}
-<div class="query-workspace">
-  <aside class="query-filter-sidebar" id="filtros" aria-label="{% translate 'Filtros de la consulta' %}">
-    <details class="query-filter-panel" open>
-    <summary><span>{% translate "Filtros de consulta" %}</span><span class="query-filter-chevron" aria-hidden="true"></span></summary>
-      <form method="get" action="#visualizacion" id="query-form" data-persons-disjoint="{{ chart_payload.persons_disjoint|yesno:'true,false' }}" data-validate data-query-form>
-        {% include "includes/form_fields.html" with grid=True help_tips=True %}
-        {{ chart_requirements|json_script:"chart-requirements-data" }}
-        {{ chart_compatibility|json_script:"chart-compatibility-data" }}
-        {% include "public_site/annuary_controls.html" %}
-        <noscript><button type="submit">{% translate "Aplicar filtros" %}</button></noscript>
-        <div class="actions query-filter-actions"><a href="{% url 'public_site:synthetic_explorer' %}#visualizacion">{% translate "Restablecer" %}</a></div>
-      </form>
-    </details>
-  </aside>
-
-  <div class="query-results{% if filters.chart == 'table' %} query-table-view{% endif %}" id="visualizacion">
-  {% if table and filters.chart != "table" %}
-  <section class="panel" data-chart-result>
-    <div class="panel-heading">
-      <h2>{% translate "Visualización" %}</h2>
-      <div class="query-result-actions"><a class="query-edit-filters" href="#filtros">{% translate "Cambiar filtros" %}</a></div>
-    </div>
-    <p>{{ chart_payload.metric }} · {{ chart_payload.unit }} · {{ chart_payload.dimension_label }}</p>
-    {% if filters.chart == "map" %}
-      {% include "public_site/province_map.html" %}
-    {% elif filters.chart != "table" %}
-    <div class="chart-frame">
-      <canvas id="result-chart"
-              role="img"
-              aria-label="{% translate 'Gráfico de la consulta; valores disponibles en la tabla inferior' %}"></canvas>
-    </div>
-    {% endif %}
-    {{ chart_payload|json_script:"chart-payload" }}
-    {% if chart_payload.display_note %}<p class="muted" role="note">{{ chart_payload.display_note }}</p>{% endif %}
-    {% if chart_payload.composition_note %}<p class="muted">{{ chart_payload.composition_note }}</p>{% endif %}
-    <p class="muted"><strong>{% translate "Filtros aplicados:" %}</strong> {{ chart_payload.filter_summary }}<br>{{ chart_payload.chart_label }}. {% translate "Eje de valores:" %} {{ chart_payload.axis_unit }}.{% if filters.chart == "scatter" %} {% translate "El tamaño agrupa categorías con iguales frecuencias; los ejes conservan los conteos exactos de tumores y personas distintas." %}{% endif %}{% if filters.chart == "percent" %} {% translate "Cada barra suma 100 % y muestra la distribución por sexo dentro de esa categoría." %}{% endif %}{% if filters.chart == "swarm" %} {% translate "La separación vertical de los puntos solo facilita distinguirlos; no representa otro indicador." %}{% endif %}</p>
-    <footer class="annuary-footer">
-      <p class="annuary-stamp"><time datetime="{{ chart_payload.created_at }}">{{ chart_payload.created_label }}</time></p>
-    </footer>
-    <div class="actions export-actions">
-      <button type="button" data-chart-export>{% translate "Exportar gráficos" %}</button>
-    </div>
-    <noscript><button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button></noscript>
-  </section>
-  {% endif %}
-  {% if annuary_matrix %}{% include "public_site/annuary_matrix.html" %}
-  {% elif errors or annuary_error %}
-  <section class="panel" role="status"><h2>{% translate "Revise los filtros" %}</h2>
-    <p>{% if annuary_error %}{{ annuary_error }}{% else %}{% translate "Hay campos por corregir en el panel de filtros." %}{% endif %}</p>
-  </section>
-  {% elif not table %}<section class="panel"><h2>{% translate "No hay resultados" %}</h2><p>{% translate "La selección no contiene registros." %}</p></section>{% endif %}
-  </div>
-</div>{% endif %}
+{% include "public_site/explorer_workspace.html" %}
 {% include "public_site/annuary_export_dialog.html" %}
 {% include "public_site/chart_export_dialog.html" %}
 {% endblock %}

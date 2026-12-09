@@ -48,8 +48,8 @@
     }
     return params;
   }
-  function paramsFromURL() {
-    const query = new URLSearchParams(location.search), params = {...queryDefaults(query.get("chart"))};
+  function paramsFromURL(query = new URLSearchParams(location.search)) {
+    const params = {...queryDefaults(query.get("chart"))};
     for (const key of Object.keys(defaults)) params[key] = query.get(key) || params[key];
     for (const key of Object.keys(fields)) params[key] = query.getAll(key).filter(Boolean);
     params.page = Number(query.get("page")) || 1;
@@ -182,16 +182,15 @@
     container.append(wrapper);
   }
   function render(params,result) {
-    const old=document.querySelector(".query-workspace");if(!old || !window.RncQueryTemplate)return;
+    if (!window.RncQueryNavigation || !window.RncQueryTemplate) return false;
     const workspace=window.RncQueryTemplate.cloneNode(true),form=prepareForm(workspace,params),{payload,rows}=makePayload(params,result,form),results=workspace.querySelector(".query-results");results.replaceChildren();results.classList.toggle("query-table-view",params.chart==="table");
     const panel=node("section",undefined,"panel"),heading=node("div",undefined,"panel-heading");heading.append(node("h2",params.chart==="table" ? t("Tabla de datos"):t("Visualización")));panel.append(heading,node("p",`${payload.metric} · ${payload.unit} · ${payload.dimension_label}`));
-    let canvas=null;
     const matrix = result.annuary;
     window.RncAnnuaryView.stamp(matrix || payload);
     if (matrix) payload.created_at = matrix.created_at;
     panel.dataset.chartResult = "";
     if(params.chart==="map")renderMap(panel, rows.slice(0, window.RncChartLayout.displaySize), payload);
-    else if(params.chart!=="table" && rows.length){const frame=node("div",undefined,"chart-frame");canvas=node("canvas");canvas.id="result-chart";canvas.setAttribute("role","img");canvas.setAttribute("aria-label",t("Gráfico de la consulta; valores disponibles en la tabla inferior"));frame.append(canvas);panel.append(frame);}
+    else if(params.chart!=="table" && rows.length){const frame=node("div",undefined,"chart-frame"),canvas=node("canvas");canvas.id="result-chart";canvas.setAttribute("role","img");canvas.setAttribute("aria-label",t("Gráfico de la consulta; valores disponibles en la tabla inferior"));frame.append(canvas);panel.append(frame);}
     const payloadNode=node("script");payloadNode.id="chart-payload";payloadNode.type="application/json";payloadNode.textContent=JSON.stringify(payload);panel.append(payloadNode);
     panel.append(node("p",payload.filter_summary,"muted"));if(payload.display_note)panel.append(node("p",payload.display_note,"muted"));
     if (params.chart !== "table" && rows.length) {
@@ -218,15 +217,30 @@
       if (rows.length) addTable(panel, rows, params, payload);
       else panel.append(node("p", t("La selección no contiene registros."), "muted"));
     }
-    window.Chart?.getChart(document.getElementById("result-chart"))?.destroy();old.replaceWith(workspace);
-    window.RncForms.initialize(workspace);if(canvas)window.RncCharts.render(window.RncChartLayout.slice(payload),canvas);window.RncExplorer.initialize(workspace);
-    current={params,rows,payload,matrix};document.documentElement.dataset.queryMode="local";document.dispatchEvent(new CustomEvent("rnc-query-rendered"));
+    window.RncQueryNavigation.apply(workspace, "local");
+    current={params,rows,payload,matrix};
+    return true;
   }
-  async function localQuery(params,format,replace=false) {
-    if(!pkg){showError(t("No hay una publicación guardada en este dispositivo. Conéctese para prepararla."));return;}
-    const run=++sequence;
-    try {await prepareWorker();const result=await new Promise((resolve,reject)=>{requests.set(run,{resolve,reject});worker.postMessage({type:"query",request_id:run,params});});if(run!==sequence)return;render(params,result);if(replace)history.replaceState({},"",queryURL(params));else history.pushState({},"",queryURL(params));if(format)await exportLocal(format);}
-    catch(error){if(run===sequence)showError(error.message);}
+  async function localQuery(params, format, signal) {
+    if (!pkg) {
+      showError(t("No hay una publicación guardada en este dispositivo. Conéctese para prepararla."));
+      return false;
+    }
+    const run = ++sequence;
+    try {
+      await prepareWorker();
+      if (signal?.aborted) return false;
+      const result = await new Promise((resolve, reject) => {
+        requests.set(run, {resolve, reject});
+        worker.postMessage({type: "query", request_id: run, params});
+      });
+      if (run !== sequence || signal?.aborted || !render(params, result)) return false;
+      if (format) await exportLocal(format);
+      return true;
+    } catch (error) {
+      if (run === sequence && !signal?.aborted) showError(error.message);
+      return false;
+    }
   }
   const download=(name,blob)=>{const url=URL.createObjectURL(blob),anchor=node("a");anchor.href=url;anchor.download=name;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
   const escapeXML=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[char]));
@@ -267,9 +281,17 @@
     } catch{if(run===probeSequence)showConnection(false);}
     finally{clearTimeout(timeout);}
   }
-  document.addEventListener("submit",event=>{if(event.target.id!=="query-form" || connected!==false)return;event.preventDefault();event.stopImmediatePropagation();localQuery(paramsFromForm(event.target),event.submitter?.name==="format" ? event.submitter.value:null);},true);
-  document.addEventListener("click",event=>{if(connected!==false || !onExplorer())return;const anchor=event.target.closest("a");if(!anchor)return;const url=new URL(anchor.href,location.href);if(url.origin!==location.origin || url.pathname!=="/consulta/")return;event.preventDefault();history.pushState({},"",url.pathname+url.search);localQuery(paramsFromURL(),null,true);});
-  addEventListener("popstate",()=>{if(connected===false && onExplorer())localQuery(paramsFromURL(),null,true);});
+  window.RncLocalQuery = {
+    offline: () => connected === false || navigator.onLine === false,
+    available: () => Boolean(pkg),
+    run: (url, signal) => localQuery(paramsFromURL(url.searchParams), null, signal),
+  };
+  document.addEventListener("submit", event => {
+    if (event.target.id !== "query-form" || event.submitter?.name !== "format" || connected !== false) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    localQuery(paramsFromForm(event.target), event.submitter.value);
+  }, true);
   addEventListener("offline",()=>{++probeSequence;probeController?.abort();showConnection(false);});addEventListener("online",checkConnection);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkConnection();});setInterval(()=>{if(!document.hidden)checkConnection();},30000);
   addEventListener("pagehide",()=>{document.querySelectorAll("[data-admin-web-link]").forEach(link=>{link.hidden=true;});});
@@ -289,7 +311,7 @@
     // Connectivity does not depend on IndexedDB availability or its startup time.
     const connection=checkConnection();
     try{await openDB();const saved=await store("readonly",storage=>storage.get("active"));if(valid(saved))pkg=saved;}catch{showCopy(t("El almacenamiento local no está disponible"));}
-    await connection;await reconcilePublication();if(connected===false && onExplorer())await localQuery(paramsFromURL(),null,true);
+    await connection;await reconcilePublication();if(connected===false && onExplorer())await localQuery(paramsFromURL());
   }
   initialize();
 })();

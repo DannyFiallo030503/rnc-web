@@ -15,19 +15,20 @@
     <script src="{% static 'js/navigation.js' %}" defer></script>
     <script src="{% static 'js/session-sync.js' %}" defer></script>
     <script src="{% static 'js/language.js' %}?v=language-1" defer></script>
-    <script src="{% static 'js/forms.js' %}?v=map-metric-1" defer></script>
+    <script src="{% static 'js/forms.js' %}?v=query-navigation-1" defer></script>
     <script src="{% static 'js/chart-layout.js' %}?v=chart-batches-1" defer></script>
-    {% if chart_payload.labels or public_pwa_enabled %}
+    {% if chart_payload.type or public_pwa_enabled %}
     <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
-    <script src="{% static 'js/charts.js' %}?v=chart-batches-1" defer></script>
+    <script src="{% static 'js/charts.js' %}?v=query-navigation-1" defer></script>
     {% endif %}
     <script src="{% static 'js/annuary-view.js' %}?v=chart-batches-1" defer></script>
     <script src="{% static 'js/annuary-export-layout.js' %}?v=chart-batches-1" defer></script>
     <script src="{% static 'js/annuary-download.js' %}?v=chart-batches-1" defer></script>
     <script src="{% static 'js/annuary-export.js' %}?v=chart-batches-1" defer></script>
     <script src="{% static 'js/chart-export.js' %}?v=map-metric-1" defer></script>
-    <script src="{% static 'js/explorer-layout.js' %}?v=map-metric-1" defer></script>
-    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=map-metric-1" defer></script>{% endif %}
+    <script src="{% static 'js/explorer-layout.js' %}?v=query-navigation-1" defer></script>
+    {% if chart_payload.type or public_pwa_enabled %}<script src="{% static 'js/query-navigation.js' %}?v=query-navigation-1" defer></script>{% endif %}
+    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=query-navigation-1" defer></script>{% endif %}
   </head>
   <body id="arriba" data-session-identity="{{ session_identity }}">
     <a class="skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>

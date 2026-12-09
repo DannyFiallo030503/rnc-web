@@ -2,7 +2,8 @@
 (() => {
   window.RncQueryTemplate ||= document.querySelector(".query-workspace")?.cloneNode(true);
   let dismissBound = false;
-  function initialize(root = document) {
+  const queryForms = new WeakMap();
+  function initialize(root = document, focusErrors = true) {
   const t = message => window.gettext ? window.gettext(message) : message;
   const format = (message, values) => window.interpolate
     ? window.interpolate(t(message), values, true)
@@ -281,15 +282,14 @@
         get("metric").dataset.compatError=asr.selected && asr.disabled ? t("El ajuste por edad requiere todos los grupos de edad y otra dimensión.") : "";
       }
       compatible();
-      const chartOrder = form.elements.namedItem("chart_order");
-      if (chartOrder) {
-        const updateChartOrder = () => {
-          const visible = form.elements.chart.value !== "table" && ["site", "site_group"].includes(form.elements.dimension.value);
-          chartOrder.closest("[data-field]").hidden = !visible;
-        };
-        form.addEventListener("change", updateChartOrder);
-        updateChartOrder();
+      function updateChartOrder() {
+        const chartOrder = form.elements.namedItem("chart_order");
+        if (!chartOrder) return;
+        const visible = form.elements.chart.value !== "table" && ["site", "site_group"].includes(form.elements.dimension.value);
+        chartOrder.closest("[data-field]").hidden = !visible;
       }
+      form.addEventListener("change", updateChartOrder);
+      updateChartOrder();
       form.addEventListener("change",event=>{
         if(event.target.name==="territory") {
           const provinces=[...form.querySelectorAll('input[name="territory"]:checked')].map(item=>item.value);
@@ -319,6 +319,14 @@
         }
         compatible();show(get("chart"),message(get("chart")));show(get("metric"),message(get("metric")));
       });
+      queryForms.set(form, {
+        cancelPending: () => clearTimeout(updateTimer),
+        refresh() {
+          compatible();
+          updateChartOrder();
+          form.querySelectorAll(".query-multi-field").forEach(refreshMultiGroup);
+        },
+      });
       form.addEventListener("change",updateResults);
     }
     form.addEventListener("submit", (event) => {
@@ -335,13 +343,19 @@
       }
       if (errors.length) {
         event.preventDefault();
-        errors[0].input.focus();
-        errors[0].input.scrollIntoView({block:"center",behavior:"instant"});
+        if (event.submitter || !form.matches("[data-query-form]")) {
+          errors[0].input.focus();
+          errors[0].input.scrollIntoView({block:"center",behavior:"instant"});
+        }
       }
     });
-    if (summary && !summary.hidden && links?.children.length) summary.focus({preventScroll:false});
+    if (focusErrors && summary && !summary.hidden && links?.children.length) summary.focus({preventScroll:false});
   });
   }
-  window.RncForms = {initialize};
+  window.RncForms = {
+    initialize,
+    refresh(form) { queryForms.get(form)?.refresh(); },
+    cancelPending(form) { queryForms.get(form)?.cancelPending(); },
+  };
   initialize();
 })();

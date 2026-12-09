@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-language-1";
+const CACHE = "rnc-public-shell-query-navigation-1";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];
@@ -27,6 +27,7 @@ const ASSETS = [
   "/static/js/register-service-worker.js",
   "/static/js/unified-consult.js",
   "/static/js/explorer-layout.js",
+  "/static/js/query-navigation.js",
   "/static/geo/cuba-provinces.geojson",
   "/static/js/offline-worker.js",
   "/static/js/annuary-worker.js",
