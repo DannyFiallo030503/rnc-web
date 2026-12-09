@@ -4,10 +4,10 @@ import hashlib
 import json
 import threading
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.core.cache import cache
-from django.core.paginator import Paginator
 from django.contrib.staticfiles import finders
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse, HttpResponseNotFound
@@ -16,6 +16,8 @@ from django.utils.translation import get_language, gettext_lazy as _
 
 from .labels import category_label
 from .aggregate_release import current_public_release
+from .annuary_exports import export_tables
+from .annuary_tables import MEASURES, SETTINGS as TABLE_SETTINGS, SET_OPTIONS, build_tables, control_catalog
 from .aggregate_statistics import DIMENSIONS, WEIGHTS, COHORT_AGES, results
 from .exports import export_result
 from .public_forms import (
@@ -152,7 +154,7 @@ def connection_status(request):
         pointer = json.loads((Path(settings.PUBLIC_RELEASE_ROOT) / "current.json").read_text())
     except (OSError, ValueError):
         pointer = {}
-    return _query_response(HttpResponse(json.dumps({"online": True, "publication": pointer.get("sha256", "") + "-i18n-v1" if pointer.get("release_id") else None}), content_type="application/json"))
+    return _query_response(HttpResponse(json.dumps({"online": True, "publication": pointer.get("sha256", "") + "-annuary-v1" if pointer.get("release_id") else None}), content_type="application/json"))
 
 
 def offline_package(request):
@@ -217,11 +219,12 @@ def offline_package(request):
     geometry = map_context([])
     payload["map_geometry"] = {"viewbox": geometry["viewbox"], "regions": [{"name": region["name"], "path": region["path"]} for region in geometry["regions"]]}
     try:
-        payload["publication_fingerprint"] = json.loads((Path(settings.PUBLIC_RELEASE_ROOT) / "current.json").read_text()).get("sha256", "") + "-i18n-v1"
+        payload["publication_fingerprint"] = json.loads((Path(settings.PUBLIC_RELEASE_ROOT) / "current.json").read_text()).get("sha256", "") + "-annuary-v1"
     except (OSError, ValueError):
         payload["publication_fingerprint"] = None
     from django.utils.translation import override
     with override("es"):
+        payload["annuary_presets"] = control_catalog()
         payload["display_labels"] = {key: {name: str(label) for name, label in options.items()} for key, options in {"dimensions": DIMENSIONS, "charts": CHARTS, "metrics": METRICS}.items()}
     response = HttpResponse(
             json.dumps(payload, cls=DjangoJSONEncoder, ensure_ascii=False, separators=(",", ":")),
@@ -262,6 +265,12 @@ def home(request):
 
 def about(request):
     return render(request, "public_site/about.html")
+
+
+def _export_query(output_format, matrix, table, payload, params, *, annuary=None):
+    if matrix:
+        return export_tables(output_format, matrix)
+    return export_result(output_format, table, payload, params, annuary=annuary)
 
 
 def explorer(request):
@@ -342,7 +351,31 @@ def explorer(request):
     )
     multi_value_filters = any(len(params.get(key) or []) > 1 for key in options)
     errors = [str(error) for values in form.errors.values() for error in values]
-    table, total = results(params, release) if release and not errors else ([], {"tumors": 0, "persons": None, "population": 0})
+    table_controls = {
+        key: request.GET.getlist(key) if key in SET_OPTIONS else request.GET[key][:180]
+        for key in TABLE_SETTINGS if key in request.GET
+    }
+    output_format = request.GET.get("format")
+    display_zone = None
+    zone = request.GET.get("table_timezone", "") if output_format else ""
+    if zone and len(zone) <= 80:
+        try:
+            display_zone = ZoneInfo(zone)
+        except (ValueError, ZoneInfoNotFoundError):
+            pass
+    annuary_matrix = None
+    table_error = ""
+    if release and not errors:
+        try:
+            annuary_matrix = build_tables(
+                params, table_controls if params["chart"] == "table" else {
+                    "table_preset": "custom",
+                    "table_column": "sex" if params["chart"] in {"grouped", "stacked", "percent"} else "none",
+                }, release, DIMENSIONS, display_zone=display_zone,
+            )
+        except ValueError as exc:
+            table_error = str(exc)
+    table, total = results(params, release) if release and not errors and params["chart"] != "table" else ([], {"tumors": 0, "persons": None, "population": 0})
     if params["chart"] == "ranking":
         table.sort(key=lambda row: row["value"] if row["value"] is not None else float("-inf"), reverse=True)
         for position, row in enumerate(table, start=1):
@@ -470,10 +503,10 @@ def explorer(request):
         order = sorted(range(len(table)), key=lambda index: datasets[0]["data"][index], reverse=True)
         payload["labels"] = [table[index]["display_label"] for index in order[:7]] + [str(_("Otras categorías"))]
         payload["datasets"] = [{**dataset, "data": [dataset["data"][index] for index in order[:7]] + [sum(dataset["data"][index] for index in order[7:])]} for dataset in datasets]
-        payload["display_note"] = _("El gráfico muestra las siete categorías mayores y agrupa el resto en Otras categorías. La tabla conserva todas las categorías.")
+        payload["display_note"] = _("El gráfico muestra las siete categorías mayores y agrupa el resto en Otras categorías. La tabla muestra las categorías principales y el total del universo.")
 
-    output_format = request.GET.get("format")
-    if output_format and release and not errors and table:
+    export_matrix = annuary_matrix if params["chart"] == "table" or output_format in {"csv", "xlsx"} else None
+    if output_format and release and not errors and (export_matrix or table):
         cache_key = "public-export:" + hashlib.sha256(
             json.dumps(
                 {
@@ -481,12 +514,15 @@ def explorer(request):
                     "published_at": str(release.get("published_at")),
                     "language": get_language(),
                     "params": params,
+                    "annuary": table_controls if export_matrix and params["chart"] == "table" else None,
                     "format": output_format,
                 },
                 sort_keys=True,
             ).encode()
         ).hexdigest()
-        cached = cache.get(cache_key)
+        report_matrix = annuary_matrix if output_format == "pdf" and not export_matrix else None
+        stamped_export = export_matrix is not None or report_matrix is not None
+        cached = None if stamped_export else cache.get(cache_key)
         if cached:
             response = HttpResponse(cached[0], content_type=cached[1])
             response["Content-Disposition"] = cached[2]
@@ -508,10 +544,10 @@ def explorer(request):
                     response["Retry-After"] = "60"
                     return _query_response(response)
             with GRAPH_LOCK:
-                response = export_result(output_format, table, payload, params)
+                response = _export_query(output_format, export_matrix, table, payload, params, annuary=report_matrix)
         else:
-            response = export_result(output_format, table, payload, params)
-        if response.status_code == 200:
+            response = _export_query(output_format, export_matrix, table, payload, params)
+        if response.status_code == 200 and not stamped_export:
             cache.set(
                 cache_key,
                 (response.content, response["Content-Type"], response["Content-Disposition"]),
@@ -535,8 +571,24 @@ def explorer(request):
                 "required_chart_filters": required_chart_filters,
                 "metrics": metrics,
                 "errors": errors,
+                "annuary_matrix": annuary_matrix if not errors else None,
+                "annuary_error": table_error,
+                "annuary_controls": table_controls,
+                "annuary_presets": control_catalog(),
+                "annuary_axes": [
+                    (key, label, table_controls.get(key, "auto"))
+                    for key, label in (
+                        ("table_column", _("Primer encabezado agrupado")),
+                        ("table_column2", _("Segundo encabezado agrupado")),
+                        ("table_panels", _("Separar cuadros por")),
+                    )
+                ],
+                "annuary_measures": list(zip(MEASURES, (
+                    _("Frecuencia absoluta"), _("Tumores"), _("Personas distintas"),
+                    _("Tasa cruda / específica"), _("Tasa ajustada"),
+                    _("Frecuencia relativa"), _("Población"), "VH (%)", "SCD (%)",
+                ))),
                 "table": table if not errors else [],
-                "table_page": Paginator(table if not errors else [], 10).get_page(request.GET.get("page")),
                 "summary": total,
                 "chart_payload": payload,
                 "delivery": release,

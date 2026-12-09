@@ -50,5 +50,9 @@ def map_context(table):
             for ring in polygon:
                 coords = [(20 + (x - west) * ratio * scale, 20 + (north - y) * scale) for x, y, *_ in ring]
                 commands.append("M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in coords) + "Z")
-        regions.append({"name": region["name"], "value": value, "path": "".join(commands), "color": COLORS[index] if value is not None else "#dedede"})
+        regions.append({
+            "name": region["name"], "value": value, "path": "".join(commands),
+            "color": COLORS[index] if value is not None else "#dedede",
+            "color_index": index if value is not None else -1,
+        })
     return {"regions": regions, "viewbox": f"0 0 1000 {height:.2f}", "minimum": minimum, "maximum": maximum, "colors": COLORS}

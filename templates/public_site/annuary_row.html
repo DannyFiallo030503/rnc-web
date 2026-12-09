@@ -1,0 +1,6 @@
+{% load locale_format %}
+<tr>
+  {% if annuary_matrix.code %}<td class="annuary-code">{{ row.code }}</td>{% endif %}
+  <th scope="row">{{ row.label }}</th>
+  {% for value in row.cells %}<td class="numeric">{% if value is None %}—{% else %}{{ value|annuary_number }}{% endif %}</td>{% endfor %}
+</tr>

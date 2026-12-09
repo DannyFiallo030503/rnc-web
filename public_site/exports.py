@@ -41,7 +41,7 @@ def _apply_export_font_fallback(figure):
             artist.get_text().set_fontfamily(families)
 
 
-def export_result(fmt, table, payload, params):
+def export_result(fmt, table, payload, params, *, annuary=None):
     filename = str(_("rnc-query"))
     caveat = (
         _("Fuente: BD_2022 y población municipal de 2022. ")
@@ -432,61 +432,66 @@ def export_result(fmt, table, payload, params):
                         page.clear()
                 else:
                     pdf.savefig(figure)
-                # Detail pages preserve category names, context and tabular values.
-                detail_pages, batch, used = [], [], 0
-                for value_row in values:
-                    cells = ["\n".join(textwrap.wrap(str(value) if value is not None else "—", 28 if column == 0 else 13)) for column, value in enumerate(value_row)]
-                    row_inches = max(text.count("\n") + 1 for text in cells) * .14 + .15
-                    if batch and (used + row_inches > 4.2 or len(batch) >= 12):
-                        detail_pages.append(batch); batch, used = [], 0
-                    batch.append((cells, row_inches)); used += row_inches
-                if batch:
-                    detail_pages.append(batch)
-                for page_index, detail_rows in enumerate(detail_pages):
-                    detail = Figure(figsize=(11.7, 8.3))
-                    FigureCanvasAgg(detail)
-                    detail.text(
-                        0.06, 0.94, str(_("RNC / Cuba · Detalle de consulta")), fontsize=16
-                    )
-                    detail.text(
-                        0.06,
-                        0.88,
-                        "\n".join(textwrap.wrap(payload["note"] + " · " + payload["filter_summary"] + " · " + caveat, 140)),
-                        fontsize=8,
-                        va="top",
-                        parse_math=False,
-                    )
-                    ax = detail.add_axes([0.05, 0.1, 0.9, 0.64])
-                    ax.axis("off")
-                    cells = [row[0] for row in detail_rows]
-                    grid = ax.table(
-                        cellText=cells,
-                        colLabels=["\n".join(textwrap.wrap(h, 16)) for h in header],
-                        loc="upper center",
-                        cellLoc="left",
-                        colWidths=[0.30]
-                        + [0.70 / (len(header) - 1)] * (len(header) - 1),
-                    )
-                    grid.auto_set_font_size(False)
-                    grid.set_fontsize(9)
-                    for (row, col), cell in grid.get_celld().items():
-                        cell.set_edgecolor("#d6e3dd")
-                        cell.set_height(detail_rows[row-1][1] / (8.3 * .64) if row else .95 / (8.3 * .64))
-                        if row == 0:
-                            cell.set_facecolor("#176b5d")
-                            cell.set_text_props(color="white", weight="bold")
-                        else:
-                            cell.set_facecolor("#f0f5f1" if row % 2 else "white")
-                    detail.text(
-                        0.94,
-                        0.05,
-                        str(_("Detalle %(page)s")) % {"page": page_index + 1},
-                        ha="right",
-                        fontsize=8,
-                        color="#60756b",
-                    )
-                    _apply_export_font_fallback(detail)
-                    pdf.savefig(detail)
+                if annuary:
+                    from .annuary_exports import append_table_pages
+
+                    append_table_pages(pdf, annuary)
+                else:
+                    # Detail pages preserve category names, context and tabular values.
+                    detail_pages, batch, used = [], [], 0
+                    for value_row in values:
+                        cells = ["\n".join(textwrap.wrap(str(value) if value is not None else "—", 28 if column == 0 else 13)) for column, value in enumerate(value_row)]
+                        row_inches = max(text.count("\n") + 1 for text in cells) * .14 + .15
+                        if batch and (used + row_inches > 4.2 or len(batch) >= 12):
+                            detail_pages.append(batch); batch, used = [], 0
+                        batch.append((cells, row_inches)); used += row_inches
+                    if batch:
+                        detail_pages.append(batch)
+                    for page_index, detail_rows in enumerate(detail_pages):
+                        detail = Figure(figsize=(11.7, 8.3))
+                        FigureCanvasAgg(detail)
+                        detail.text(
+                            0.06, 0.94, str(_("RNC / Cuba · Detalle de consulta")), fontsize=16
+                        )
+                        detail.text(
+                            0.06,
+                            0.88,
+                            "\n".join(textwrap.wrap(payload["note"] + " · " + payload["filter_summary"] + " · " + caveat, 140)),
+                            fontsize=8,
+                            va="top",
+                            parse_math=False,
+                        )
+                        ax = detail.add_axes([0.05, 0.1, 0.9, 0.64])
+                        ax.axis("off")
+                        cells = [row[0] for row in detail_rows]
+                        grid = ax.table(
+                            cellText=cells,
+                            colLabels=["\n".join(textwrap.wrap(h, 16)) for h in header],
+                            loc="upper center",
+                            cellLoc="left",
+                            colWidths=[0.30]
+                            + [0.70 / (len(header) - 1)] * (len(header) - 1),
+                        )
+                        grid.auto_set_font_size(False)
+                        grid.set_fontsize(9)
+                        for (row, col), cell in grid.get_celld().items():
+                            cell.set_edgecolor("#d6e3dd")
+                            cell.set_height(detail_rows[row-1][1] / (8.3 * .64) if row else .95 / (8.3 * .64))
+                            if row == 0:
+                                cell.set_facecolor("#176b5d")
+                                cell.set_text_props(color="white", weight="bold")
+                            else:
+                                cell.set_facecolor("#f0f5f1" if row % 2 else "white")
+                        detail.text(
+                            0.94,
+                            0.05,
+                            str(_("Detalle %(page)s")) % {"page": page_index + 1},
+                            ha="right",
+                            fontsize=8,
+                            color="#60756b",
+                        )
+                        _apply_export_font_fallback(detail)
+                        pdf.savefig(detail)
         else:
             context_text = payload["note"] + " · " + payload["filter_summary"]
             if fmt == "svg":

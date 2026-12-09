@@ -1,0 +1,45 @@
+{% load i18n locale_format %}
+<section class="panel annuary-result">
+  <div class="panel-heading"><h2>{{ annuary_matrix.title }}</h2></div>
+  <p class="muted">{{ annuary_matrix.population_note }}</p>
+  {% if filter_note %}
+  <details class="query-table-context">
+    <summary>{% translate "Filtros aplicados" %}</summary>
+    <p class="muted">{{ filter_note }}</p>
+    {% if chart_payload.note %}<p class="muted">{{ chart_payload.note }}</p>{% endif %}
+    {% if delivery.published_at %}<p class="muted">{% translate "Fecha de publicación" %} · <time class="annuary-publication-time" datetime="{{ delivery.published_at|date:'c' }}">{{ delivery.published_at|date:"Y-m-d H:i:s O" }}</time></p>{% endif %}
+  </details>
+  {% endif %}
+  {% for block in annuary_matrix.blocks %}
+  <div class="table-scroll annuary-scroll" tabindex="0" role="region" aria-label="{{ annuary_matrix.title }} {{ block.label }}">
+    <table class="result-table annuary-table annuary-{{ annuary_matrix.style }}">
+      <caption>{{ block.label|default:annuary_matrix.title }}</caption>
+      <thead>
+      {% for headers in block.headers %}
+      <tr>
+        {% if forloop.first %}
+          {% if annuary_matrix.code %}<th scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.code_heading }}</th>{% endif %}
+          <th class="annuary-row-heading" scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.row_heading }}</th>
+        {% endif %}
+        {% for cell in headers %}<th{% if cell.span > 1 %} colspan="{{ cell.span }}"{% endif %} scope="{% if forloop.parentloop.last %}col{% else %}colgroup{% endif %}">{{ cell.label }}</th>{% endfor %}
+      </tr>
+      {% endfor %}
+      </thead>
+      <tbody>{% for row in block.rows %}{% include "public_site/annuary_row.html" %}{% endfor %}</tbody>
+      <tfoot>{% include "public_site/annuary_row.html" with row=block.total %}</tfoot>
+    </table>
+  </div>
+  {% include "public_site/annuary_footer.html" %}
+  {% endfor %}
+  {{ annuary_matrix|json_script:"annuary-export-data" }}
+  <div class="actions export-actions">
+    <button type="button" data-annuary-export>{% translate "Exportar tablas" %}</button>
+  </div>
+  <noscript>
+    <div class="actions export-actions">
+      <button type="submit" form="query-form" name="format" value="csv">{% translate "Tabla CSV" %}</button>
+      <button type="submit" form="query-form" name="format" value="xlsx">{% translate "Excel" %}</button>
+      {% if filters.chart == "table" %}<button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button>{% endif %}
+    </div>
+  </noscript>
+</section>
