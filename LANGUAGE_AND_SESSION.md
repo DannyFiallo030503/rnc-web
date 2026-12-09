@@ -56,3 +56,18 @@ La URL local mantiene el idioma y la sincronización de cookie se serializa para
 que una petición anterior no sobrescriba una selección más reciente. El servidor
 reconectado confirma la disponibilidad; no se depende solo del evento online.
 Suite final: 61 pruebas, OK, 51,605 s. No hay migraciones nuevas.
+
+## Preferencia persistente en la navegación pública
+
+Al elegir un idioma, el selector aplica el cambio y guarda la preferencia en
+el navegador. La cookie persiste un año. El service worker pasa el idioma
+guardado al servidor al abrir otra sección pública, manteniendo la consulta
+pública sin credenciales. Las pestañas públicas abiertas adoptan la selección
+del mismo navegador. El cambio de idioma conserva la ruta, los filtros y el
+fragmento. La preferencia elegida sin conexión se aplica a las páginas
+guardadas y se sincroniza con la cookie al recuperar la red.
+
+En Chromium se comprobó español → inglés, la navegación por Inicio, Acerca
+de, Consulta y Nomencladores, una segunda pestaña, la recarga y el regreso
+a español sin conexión. Se conservó el filtro del mapa y el fragmento de
+Acerca de. La elección sin conexión se mantuvo al volver a la web conectada.

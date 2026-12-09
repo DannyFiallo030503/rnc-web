@@ -10,11 +10,11 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}?v=chart-overflow-20261113">
     <link rel="stylesheet" href="{% static 'css/components.css' %}?v=chart-batches-1">
     <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
-    {% if public_pwa_enabled %}<link rel="manifest" href="{% static 'pwa/manifest.webmanifest' %}"><script src="{% static 'js/register-service-worker.js' %}" defer></script>{% endif %}
+    {% if public_pwa_enabled %}<link rel="manifest" href="{% static 'pwa/manifest.webmanifest' %}"><script src="{% static 'js/register-service-worker.js' %}?v=language-1" defer></script>{% endif %}
     <script src="{% url 'javascript-catalog' %}?lang={{ LANGUAGE_CODE }}" defer></script>
     <script src="{% static 'js/navigation.js' %}" defer></script>
     <script src="{% static 'js/session-sync.js' %}" defer></script>
-    <script src="{% static 'js/language.js' %}?v=navigation-20261113" defer></script>
+    <script src="{% static 'js/language.js' %}?v=language-1" defer></script>
     <script src="{% static 'js/forms.js' %}?v=map-metric-1" defer></script>
     <script src="{% static 'js/chart-layout.js' %}?v=chart-batches-1" defer></script>
     {% if chart_payload.labels or public_pwa_enabled %}
