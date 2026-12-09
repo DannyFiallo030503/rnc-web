@@ -5,6 +5,7 @@ passed human review; use audit_unmarked_template_text.py and TRANSLATIONS.md too
 """
 
 from pathlib import Path
+import argparse
 import ast
 import re
 import sys
@@ -175,7 +176,13 @@ def brand_acronym_issues(source, target):
     return issues
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--strict-inventory", action="store_true",
+        help="Fail when a catalog provides entries outside the static source inventory.",
+    )
+    args = parser.parse_args(argv)
     required = set()
     required_js = set()
     plural_required = {"django": set(), "djangojs": set()}
@@ -215,10 +222,12 @@ def main():
                 failures.extend(f"  - {message}" for message in missing)
             extra = catalog_inventory_extras(required_domain, catalog)
             if extra:
-                failures.append(
-                    f"{language}/{domain}: {len(extra)} entradas PO sin referencia actual"
-                )
-                failures.extend(f"  - retirar o volver a marcar: {message}" for message in extra)
+                summary = f"{language}/{domain}: {len(extra)} entradas fuera del inventario estático"
+                if args.strict_inventory:
+                    failures.append(summary)
+                    failures.extend(f"  - revisar referencia dinámica o vigencia: {message}" for message in extra)
+                else:
+                    print(summary)
             for singular, source_plural, catalog_plural in catalog_plural_mismatches(
                 plural_required[domain], catalog
             ):

@@ -203,7 +203,7 @@ def results(params, release):
     dimension = params.get("dimension", "site")
     cohort = params.get("cohort", "all")
     if cohort not in COHORT_AGES:
-        raise ValueError("Población de análisis no reconocida.")
+        raise ValueError(_("Población de análisis no reconocida."))
     if cohort != "all":
         allowed = set(COHORT_AGES[cohort])
         selected = conditions.get("age_group", COHORT_AGES[cohort])

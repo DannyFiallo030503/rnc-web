@@ -10,7 +10,7 @@
     "reason": "Marca, sigla y jurisdicción del producto; el resto de la base admin está marcado."
   },
   "templates/base.html": {
-    "sha256": "41aa5c2bd0287272490ceecb2ef5c2f72f7998dd9eced8551fbb17487f7e2fd5",
+    "sha256": "692389faca79023bca31b693c2f3ebe2eb969e50903119397632197072ab5c48",
     "count": 3,
     "reason": "Identidad de marca invariable: RNC, RNC / CUBA y Cuba como jurisdicción del producto; el contenido funcional visible de la plantilla está marcado para traducción."
   },
@@ -33,5 +33,10 @@
     "sha256": "2255ab7a6d4ec8eb6b40c85d23fe1c9cc85e10367eb3fd8625c3afb32e5f5748",
     "count": 60,
     "reason": "Plantilla legada sin referencias actuales en vistas o plantillas; no forma parte de una ruta accesible."
+  },
+  "templates/public_site/province_map.html": {
+    "sha256": "3184bcc4e22d6f952c394d3db22d2e7316cb3213b41a76ab2df5f0607a065487",
+    "count": 3,
+    "reason": "Nombres de los proveedores cartográficos, atribución y nombre de licencia ODbL 1.0."
   }
 }

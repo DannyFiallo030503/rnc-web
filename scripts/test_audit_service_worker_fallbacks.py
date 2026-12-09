@@ -32,17 +32,22 @@ class ServiceWorkerFallbackAuditTests(unittest.TestCase):
         source = "const language = validLanguage(requested) ? requested : cookie || saved || browser;"
         self.assertTrue(validate_offline_language_precedence(source))
 
-    def test_submitted_locale_cannot_be_overwritten_by_delayed_page_sync(self):
-        source = (
-            "let languageChangePending = false; "
-            "const syncLanguage = () => languageChangePending ? Promise.resolve(false) : postLanguage(document.documentElement.lang); "
-            "languageChangePending = true; await postLanguage(selected);"
+    def test_startup_uses_the_saved_language_and_revision(self):
+        registration = (
+            "parsePreference(localStorage.getItem(preferenceKey)); "
+            "const syncLanguage = () => { const preference = currentPreference(); "
+            "return postLanguage(preference.language, preference.revision); };"
         )
-        self.assertEqual(validate_language_change_sync_guard(source), [])
+        picker = (
+            "localStorage.setItem(preferenceKey, JSON.stringify(preference)); "
+            'postMessage({type: "rnc-language", ...preference});'
+        )
+        self.assertEqual(validate_language_change_sync_guard(registration, picker), [])
 
-    def test_missing_pending_locale_guard_is_reported(self):
+    def test_startup_using_the_visible_page_language_is_reported(self):
         self.assertTrue(validate_language_change_sync_guard(
-            "const syncLanguage = () => postLanguage(document.documentElement.lang);"
+            "const syncLanguage = () => postLanguage(document.documentElement.lang);",
+            "",
         ))
 
     def test_worker_serializes_language_cache_writes(self):

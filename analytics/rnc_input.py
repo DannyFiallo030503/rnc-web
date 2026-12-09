@@ -7,6 +7,8 @@ storage. It must never be placed in the static/public release directory.
 import csv
 from datetime import datetime
 
+from django.utils.translation import gettext as _
+
 
 # Fields used by the DOCX-defined charts and quality indicator.
 SOURCE_FIELDS = (
@@ -42,7 +44,7 @@ def _parse_date(value):
             return datetime.strptime(value.strip(), fmt).date()
         except ValueError:
             continue
-    raise ValueError("FECHAD no tiene un formato de fecha admitido")
+    raise ValueError(_("FECHAD no tiene un formato de fecha admitido"))
 
 
 def incidence_year(row):
@@ -82,23 +84,23 @@ def _normalize(row):
     try:
         age = int(cleaned["EDAD"])
     except ValueError as exc:
-        raise ValueError("EDAD debe ser un entero") from exc
+        raise ValueError(_("EDAD debe ser un entero")) from exc
     if not 0 <= age <= 120:
-        raise ValueError("EDAD está fuera del rango admitido")
+        raise ValueError(_("EDAD está fuera del rango admitido"))
     if cleaned["COMP"] not in {str(value) for value in range(10)}:
-        raise ValueError("COMP debe contener un código de comportamiento de un dígito")
+        raise ValueError(_("COMP debe contener un código de comportamiento de un dígito"))
     if len(cleaned["MORF"]) != 4 or not cleaned["MORF"].isdigit():
-        raise ValueError("MORF debe conservar el código histológico de cuatro dígitos")
+        raise ValueError(_("MORF debe conservar el código histológico de cuatro dígitos"))
     if cleaned["SEXO"] not in {"1", "2"}:
-        raise ValueError("SEXO no corresponde al diccionario suministrado")
+        raise ValueError(_("SEXO no corresponde al diccionario suministrado"))
     incidence_year(cleaned)
 
     territory = cleaned["PROV"].strip()
     if not territory.isdigit() or len(territory) < 3:
-        raise ValueError("PROV debe contener el código territorial documentado")
+        raise ValueError(_("PROV debe contener el código territorial documentado"))
     site_field = "CICN" if age < 20 else "C10"
     if not site_code(cleaned):
-        raise ValueError(f"Falta el campo {site_field} aplicable a la edad")
+        raise ValueError(_("Falta el campo %(field)s aplicable a la edad") % {"field": site_field})
     from .rnc_classification import classify
     classify(cleaned)
 

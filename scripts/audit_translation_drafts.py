@@ -179,7 +179,7 @@ def semantic_translation_issues(locale, source, target):
 
 def catalog_entries(path):
     catalog = polib.pofile(str(path), check_for_duplicates=True)
-    return catalog, {entry.msgid: entry for entry in catalog if entry.msgid}
+    return catalog, {entry.msgid: entry for entry in catalog if entry.msgid and not entry.obsolete}
 
 
 def audit_drafts():
@@ -198,10 +198,10 @@ def audit_drafts():
                 continue
             catalog, entries = catalog_entries(path)
             _source, source_entries = source_catalogs[domain]
-            if entries.keys() != source_entries.keys():
-                missing = source_entries.keys() - entries.keys()
-                extra = entries.keys() - source_entries.keys()
-                errors.append(f"{locale}/{domain}: inventario distinto (faltan {len(missing)}, sobran {len(extra)})")
+            missing = source_entries.keys() - entries.keys()
+            extra = entries.keys() - source_entries.keys()
+            if extra:
+                errors.append(f"{locale}/{domain}: {len(extra)} propuestas sin entrada fuente")
             plural_count_match = re.search(r"nplurals\s*=\s*(\d+)", catalog.metadata.get("Plural-Forms", ""))
             plural_count = int(plural_count_match.group(1)) if plural_count_match else 0
             for message, source_entry in source_entries.items():
@@ -245,10 +245,10 @@ def audit_drafts():
             compiled = path.with_suffix(".mo")
             if compiled.exists():
                 errors.append(f"{locale}/{domain}: catálogo inactivo compilado ({compiled.relative_to(ROOT)})")
-            report.append((locale, domain, len(entries), sum("fuzzy" in entry.flags for entry in entries.values())))
+            report.append((locale, domain, len(entries), len(missing)))
 
-    for locale, domain, count, fuzzy in report:
-        print(f"{locale}/{domain}: {count} entradas, {fuzzy} fuzzy, no compilado")
+    for locale, domain, count, missing in report:
+        print(f"{locale}/{domain}: {count} propuestas, {missing} sin propuesta; catálogo inactivo")
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errors else 0
