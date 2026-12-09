@@ -263,7 +263,14 @@ function resultsFor(release, params) {
 }
 function runQuery(release, params) {
   const query=validate(release,params);if(query.errors.length)throw new Error(query.errors.join(" "));
-  const result=resultsFor(release,query.params),{rows}=result,{chart,metric}=query;
+  const {chart,metric}=query;
+  let annuary = null;
+  if (release.annuary_presets) {
+    if (typeof annuaryTables === "undefined") importScripts("annuary-worker.js");
+    annuary = annuaryTables(release, params);
+    if (chart === "table") return {rows: [], datasets: [], annuary, query, elapsed: 0};
+  }
+  const result=resultsFor(release,query.params),{rows}=result;
   rows.forEach((row,index)=>row.rank=index+1);
   if(["line","trend","curve","scatter","strip","swarm"].includes(chart) && rows.length<2)throw new Error(t("Este gráfico necesita al menos dos categorías con datos."));
   if(["pie","doughnut"].includes(chart) && !rows.some(row=>row.value>0))throw new Error(t("No hay valores positivos para representar una composición."));
@@ -275,7 +282,7 @@ function runQuery(release, params) {
     datasets=["Mujeres","Hombres"].map(sex=>{const byLabel=new Map(resultsFor(release,{...query.params,sex:[sex]}).rows.map(row=>[row.label,row.value]));return {label:t(sex),data:rows.map(row=>byLabel.get(row.label)||0)};});
     if(chart==="percent")for(let i=0;i<rows.length;i++){const base=datasets.reduce((sum,dataset)=>sum+dataset.data[i],0);for(const dataset of datasets)dataset.data[i]=base ? round2(dataset.data[i]/base*100):0;}
   }
-  return {...result,query,datasets,elapsed:0};
+  return {...result,query,datasets,annuary,elapsed:0};
 }
 
 let activeRelease = null;

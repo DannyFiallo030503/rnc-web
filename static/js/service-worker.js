@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-navigation-20261113-v7";
+const CACHE = "rnc-public-shell-annuary-20261209-v1";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];
@@ -29,6 +29,8 @@ const ASSETS = [
   "/static/js/explorer-layout.js",
   "/static/geo/cuba-provinces.geojson",
   "/static/js/offline-worker.js",
+  "/static/js/annuary-worker.js",
+  "/static/js/annuary-view.js",
   "/static/js/charts.js",
   "/static/js/chart-layout.js",
   "/static/vendor/chart.umd.min.js",

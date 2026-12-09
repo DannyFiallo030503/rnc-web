@@ -93,3 +93,24 @@ la misma Consulta estadística y prepara automáticamente la copia pública.
 
 [Idioma, acceso administrativo y sesiones](LANGUAGE_AND_SESSION.md). El enlace
 público al acceso del personal se configura con RNC_ADMIN_SITE_URL.
+
+
+## Tablas de incidencia y presentación
+
+En **Consulta → Tabla de datos**, use **Plantillas**, **Estructura** y
+**Presentación**. La plantilla automática usa la comparación, población y
+filtros. Las plantillas cubren los cuadros nacionales y territoriales del
+Anuario 2022 y los grupos tumorales principales del Manual RNC VII.
+
+Las tablas muestran hasta diez categorías por bloque. El orden por
+código conserva la selección de las diez mayores. La fila final se calcula
+sobre el universo filtrado, con su numerador y denominador propios. Anote
+grupos separados por comas, por ejemplo `2014–2016, 2022` o `20–29, 30–44, 60+`.
+Solo se usan años publicados y quinquenios completos. Los ajustes por edad se
+limitan a las cohortes cubiertas por el método actual. La publicación local
+de trabajo tiene un solo año.
+
+La URL conserva los filtros y ajustes de tabla. Las opciones de presentación
+de gráficos y mapas se guardan en el navegador y se aplican a la descarga
+configurada. Véase el inventario y los requisitos REQ-TAB en el repositorio
+documental, `docs/05-requisitos/constructor-tablas-anuario.md`.

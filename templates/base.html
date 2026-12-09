@@ -15,14 +15,15 @@
     <script src="{% static 'js/navigation.js' %}" defer></script>
     <script src="{% static 'js/session-sync.js' %}" defer></script>
     <script src="{% static 'js/language.js' %}?v=navigation-20261113" defer></script>
-    <script src="{% static 'js/forms.js' %}?v=navigation-20261113" defer></script>
+    <script src="{% static 'js/forms.js' %}?v=annuary-20261209" defer></script>
     <script src="{% static 'js/chart-layout.js' %}?v=chart-overflow-20261113" defer></script>
     {% if chart_payload.labels or public_pwa_enabled %}
     <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
     <script src="{% static 'js/charts.js' %}?v=chart-overflow-20261113" defer></script>
     {% endif %}
-    <script src="{% static 'js/explorer-layout.js' %}?v=navigation-20261113" defer></script>
-    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=navigation-20261113" defer></script>{% endif %}
+    <script src="{% static 'js/annuary-view.js' %}" defer></script>
+    <script src="{% static 'js/explorer-layout.js' %}?v=annuary-20261209" defer></script>
+    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=annuary-20261209" defer></script>{% endif %}
   </head>
   <body id="arriba" data-session-identity="{{ session_identity }}">
     <a class="skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>

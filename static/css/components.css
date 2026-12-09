@@ -152,3 +152,24 @@
   [data-account-form]>.form-grid { grid-template-columns:1fr; }
 }
 @media(prefers-reduced-motion:reduce) { .form-field input,.form-field select,.form-field textarea { transition:none; } }
+
+.annuary-controls { display: grid; gap: .75rem; }
+.annuary-controls[hidden] { display: none; }
+.annuary-controls [data-annuary-tab] { display: grid; gap: .65rem; }
+.annuary-controls label { display: grid; gap: .2rem; }
+.annuary-controls .annuary-check { display: flex; gap: .45rem; align-items: center; }
+.annuary-scroll { margin-block: .9rem .35rem; }
+.annuary-result { min-width: 0; }
+.annuary-table { border-collapse: collapse; width: 100%; }
+.annuary-table caption { text-align: left; font-weight: 700; padding: .45rem 0; }
+.annuary-table :is(th, td) { border: 1px solid #aab7b3; padding: .42rem .6rem; }
+.annuary-table thead th { border-bottom-color: #596d67; text-align: center; }
+.annuary-table :is(thead, tfoot) { background: #e8efec; color: #1c302a; }
+.annuary-table tfoot tr { border-top: 2px solid #596d67; font-weight: 700; }
+.annuary-table :is(.numeric, .annuary-code) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.annuary-table th[scope="row"] { text-align: start; min-width: 9rem; }
+.annuary-table.annuary-compact :is(th, td) { padding: .22rem .4rem; }
+.annuary-table.annuary-striped tbody tr:nth-child(even) { background: #f2f6f4; color: #1c302a; }
+.annuary-note { margin-top: 0; }
+
+.province-map-legend[hidden] { display: none; }

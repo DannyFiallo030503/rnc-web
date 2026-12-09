@@ -4117,3 +4117,253 @@ msgstr "Population SHA-256"
 #: templates/public_site/explorer.html public_site/exports.py
 msgid "Tasa cruda/específica por %(scale)s · %(unit)s"
 msgstr "Crude / age-specific rate per %(scale)s · %(unit)s"
+
+msgid "Personalizada"
+msgstr "Custom"
+
+msgid "Provincias"
+msgstr "Provinces"
+
+msgid "Municipios"
+msgstr "Municipalities"
+
+msgid "Principales localizaciones"
+msgstr "Leading cancer sites"
+
+msgid "Infancia por edad"
+msgstr "Childhood cancer by age"
+
+msgid "Adultos por edad"
+msgstr "Adults by age"
+
+msgid "Adultos de 20 a 29"
+msgstr "Adults aged 20–29"
+
+msgid "Adultos de 30 a 44"
+msgstr "Adults aged 30–44"
+
+msgid "Adultos de 45 a 59"
+msgstr "Adults aged 45–59"
+
+msgid "Adultos de 60 y más"
+msgstr "Adults aged 60 and over"
+
+msgid "Detalle CIE-10"
+msgstr "ICD-10 detail"
+
+msgid "Grupos tumorales principales"
+msgstr "Main cancer groups"
+
+msgid "Plantilla"
+msgstr "Template"
+
+msgid "Plantillas"
+msgstr "Templates"
+
+msgid "Estructura"
+msgstr "Structure"
+
+msgid "Presentación"
+msgstr "Appearance"
+
+msgid "Automática según los filtros"
+msgstr "Automatic based on filters"
+
+msgid "Intervalo de edad de la tabla"
+msgstr "Table age range"
+
+msgid "Filas"
+msgstr "Rows"
+
+msgid "Según la plantilla"
+msgstr "Use template defaults"
+
+msgid "Primer encabezado agrupado"
+msgstr "First grouped heading"
+
+msgid "Segundo encabezado agrupado"
+msgstr "Second grouped heading"
+
+msgid "Separar cuadros por"
+msgstr "Split tables by"
+
+msgid "Ninguno"
+msgstr "None"
+
+msgid "Grupos de años"
+msgstr "Year groups"
+
+msgid "Grupos de edad (quinquenios completos)"
+msgstr "Age groups (full five-year bands)"
+
+msgid "Indicadores (vacío aplica la plantilla)"
+msgstr "Measures (leave empty to use template defaults)"
+
+msgid "Elegir las diez mayores por"
+msgstr "Select the top ten by"
+
+msgid "Frecuencia absoluta (predeterminada)"
+msgstr "Count (default)"
+
+msgid "Orden de las diez filas"
+msgstr "Order of the top ten rows"
+
+msgid "De mayor a menor"
+msgstr "Highest to lowest"
+
+msgid "Código ascendente"
+msgstr "Code ascending"
+
+msgid "Estilo de tabla"
+msgstr "Table style"
+
+msgid "Anuario"
+msgstr "Yearbook"
+
+msgid "Compacto"
+msgstr "Compact"
+
+msgid "Filas alternas"
+msgstr "Striped rows"
+
+msgid "Código en columna independiente"
+msgstr "Separate code column"
+
+msgid "Columna del total de los grupos"
+msgstr "Combined groups total column"
+
+msgid "Mostrar"
+msgstr "Show"
+
+msgid "Ocultar"
+msgstr "Hide"
+
+msgid "Edades: %(ages)s"
+msgstr "Ages: %(ages)s"
+
+msgid "Universo %(code)s"
+msgstr "Scope %(code)s"
+
+msgid "Incidencia por %(dimension)s"
+msgstr "Incidence by %(dimension)s"
+
+msgid "N.º de tumores"
+msgstr "Tumor count"
+
+msgid "Ambos sexos"
+msgstr "Both sexes"
+
+msgid "Masculino"
+msgstr "Male"
+
+msgid "Femenino"
+msgstr "Female"
+
+msgid "CIE-10"
+msgstr "ICD-10"
+
+msgid "Frecuencia (%)"
+msgstr "Frequency (%)"
+
+msgid "Población y período"
+msgstr "Population and period"
+
+msgid "Unidad de tasa"
+msgstr "Rate unit"
+
+msgid "Escriba grupos separados por comas, por ejemplo 20–29, 30–44, 60+."
+msgstr "Enter comma-separated groups, for example 20–29, 30–44, 60+."
+
+msgid "Los grupos deben tener límites válidos y no solaparse."
+msgstr "Groups must have valid, non-overlapping ranges."
+
+msgid ""
+"Use límites que incluyan quinquenios completos. Para el último grupo use "
+"85+."
+msgstr ""
+"Use boundaries that include full five-year bands. Use 85+ for the last "
+"group."
+
+msgid "Seleccione una dimensión de filas disponible."
+msgstr "Select an available row dimension."
+
+msgid "Indique un solo intervalo para la población de la tabla."
+msgstr "Enter a single age range for the table population."
+
+msgid "Estas dimensiones no pueden cruzarse en el agregado publicado."
+msgstr ""
+"The published aggregate does not support cross-tabulating these dimensions."
+
+msgid "Seleccione menos columnas o indicadores para mostrar la tabla."
+msgstr "Select fewer columns or measures to display the table."
+
+msgid ""
+"Diez categorías principales por %(indicator)s. El total incluye todo el "
+"universo seleccionado del cuadro."
+msgstr ""
+"Top ten categories by %(indicator)s. The total includes the full selection "
+"for this table."
+
+msgid ""
+"TC: tasa cruda. TE: tasa específica. TAM: tasa ajustada Segi–Doll. Tasas por"
+" %(scale)s habitantes. — indica un cálculo no disponible."
+msgstr ""
+"TC: crude rate. TE: specific rate. TAM: Segi–Doll adjusted rate. Rates per "
+"%(scale)s inhabitants. A dash indicates an unavailable estimate."
+
+msgid "La selección no contiene registros."
+msgstr "The selection contains no records."
+
+msgid ""
+"El gráfico muestra las siete categorías mayores y agrupa el resto en Otras "
+"categorías. La tabla muestra las categorías principales y el total del "
+"universo."
+msgstr ""
+"The chart shows the seven largest categories and groups the rest as Other "
+"categories. The table shows the leading categories and the total for the "
+"full selection."
+
+msgid "Título del gráfico"
+msgstr "Chart title"
+
+msgid "Mostrar subtítulo"
+msgstr "Show subtitle"
+
+msgid "Color de categoría"
+msgstr "Category color"
+
+msgid "Color de serie"
+msgstr "Series color"
+
+msgid "Título del eje horizontal"
+msgstr "Horizontal axis title"
+
+msgid "Título del eje vertical"
+msgstr "Vertical axis title"
+
+msgid "Cuadrícula vertical"
+msgstr "Vertical gridlines"
+
+msgid "Cuadrícula horizontal"
+msgstr "Horizontal gridlines"
+
+msgid "Descargar gráfico configurado"
+msgstr "Download customized chart"
+
+msgid "Reduzca los grupos o seleccione filtros para mostrar hasta 24 cuadros."
+msgstr "Reduce the number of groups or use filters to display up to 24 tables."
+
+msgid "Paleta del mapa"
+msgstr "Map palette"
+
+msgid "Verde"
+msgstr "Green"
+
+msgid "Azul"
+msgstr "Blue"
+
+msgid "Naranja"
+msgstr "Orange"
+
+msgid "Descargar mapa configurado"
+msgstr "Download customized map"

@@ -1,0 +1,38 @@
+{% load i18n locale_format %}
+<section class="panel annuary-result">
+  <div class="panel-heading"><h2>{{ annuary_matrix.title }}</h2></div>
+  <p class="muted">{{ annuary_matrix.population_note }}</p>
+  {% if filter_note %}<details class="query-table-context"><summary>{% translate "Filtros aplicados" %}</summary><p class="muted">{{ filter_note }}</p></details>{% endif %}
+  {% for block in annuary_matrix.blocks %}
+  <div class="table-scroll annuary-scroll" tabindex="0" role="region" aria-label="{{ annuary_matrix.title }} {{ block.label }}">
+    <table class="result-table annuary-table annuary-{{ annuary_matrix.style }}">
+      <caption>{{ block.label|default:annuary_matrix.title }}</caption>
+      <thead>
+      {% for headers in block.headers %}
+      <tr>
+        {% if forloop.first %}
+          {% if annuary_matrix.code %}<th scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.code_heading }}</th>{% endif %}
+          <th scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.row_heading }}</th>
+        {% endif %}
+        {% for cell in headers %}<th{% if cell.span > 1 %} colspan="{{ cell.span }}"{% endif %} scope="{% if forloop.parentloop.last %}col{% else %}colgroup{% endif %}">{{ cell.label }}</th>{% endfor %}
+      </tr>
+      {% endfor %}
+      </thead>
+      <tbody>{% for row in block.rows %}{% include "public_site/annuary_row.html" %}{% endfor %}</tbody>
+      <tfoot>{% include "public_site/annuary_row.html" with row=block.total %}</tfoot>
+    </table>
+  </div>
+  {% if block.hidden %}<p class="muted annuary-note">{% blocktranslate with indicator=block.rank %}Diez categorías principales por {{ indicator }}. El total incluye todo el universo seleccionado del cuadro.{% endblocktranslate %}</p>{% endif %}
+  {% endfor %}
+  <p class="muted">{% blocktranslate with scale=annuary_matrix.scale %}TC: tasa cruda. TE: tasa específica. TAM: tasa ajustada Segi–Doll. Tasas por {{ scale }} habitantes. — indica un cálculo no disponible.{% endblocktranslate %}</p>
+  <p class="muted">{{ chart_payload.note }}</p>
+  {% if filters.chart == "table" %}
+  <div class="actions export-actions">
+    <button type="submit" form="query-form" name="format" value="csv">{% translate "Tabla CSV" %}</button>
+    <button type="submit" form="query-form" name="format" value="xlsx">{% translate "Excel" %}</button>
+    <button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button>
+    <button type="submit" form="query-form" name="format" value="png">{% translate "Imagen PNG" %}</button>
+    <button type="submit" form="query-form" name="format" value="svg">{% translate "Imagen SVG" %}</button>
+  </div>
+  {% endif %}
+</section>
