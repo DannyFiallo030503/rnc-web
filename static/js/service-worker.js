@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-annuary-20261209-v1";
+const CACHE = "rnc-public-shell-annuary-20261209-v2";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];

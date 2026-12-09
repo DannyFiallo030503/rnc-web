@@ -40,8 +40,9 @@
     block.headers.forEach((cells, depth) => {
       const row = header.insertRow();
       if (!depth) {
-        for (const label of matrix.code ? [matrix.code_heading, matrix.row_heading] : [matrix.row_heading]) {
-          const cell = node("th", label);
+        const labels = matrix.code ? [matrix.code_heading, matrix.row_heading] : [matrix.row_heading];
+        for (const [index, label] of labels.entries()) {
+          const cell = node("th", label, index === labels.length - 1 ? "annuary-row-heading" : undefined);
           cell.scope = "col";
           cell.rowSpan = block.headers.length;
           row.append(cell);

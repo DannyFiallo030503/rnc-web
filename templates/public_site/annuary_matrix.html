@@ -12,7 +12,7 @@
       <tr>
         {% if forloop.first %}
           {% if annuary_matrix.code %}<th scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.code_heading }}</th>{% endif %}
-          <th scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.row_heading }}</th>
+          <th class="annuary-row-heading" scope="col" rowspan="{{ block.headers|length }}">{{ annuary_matrix.row_heading }}</th>
         {% endif %}
         {% for cell in headers %}<th{% if cell.span > 1 %} colspan="{{ cell.span }}"{% endif %} scope="{% if forloop.parentloop.last %}col{% else %}colgroup{% endif %}">{{ cell.label }}</th>{% endfor %}
       </tr>

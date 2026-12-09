@@ -838,12 +838,12 @@ html[dir="rtl"] .translation-preview-banner { text-align:start; }
 /* Filtros persistentes junto al gráfico en la consulta pública. */
 .query-workspace { display:grid; grid-template-columns:minmax(250px,280px) minmax(0,1fr); align-items:stretch; gap:22px; }
 .query-filter-sidebar { min-width:0; }
-.query-table-view .result-table { min-width:1050px; font-size:14px; }
-.query-table-view .result-table th { font-size:14px; white-space:normal; padding:14px; }
-.query-table-view .result-table td { padding:14px; }
-.query-table-view .result-table th:first-child { min-width:190px; width:24%; position:sticky; left:0; z-index:1; background:#f4f7f3; }
-.query-table-view .result-table td { min-width:115px; }
-.query-table-view .result-table tbody tr:nth-child(even) td { background:#f8faf8; }
+.query-table-view .result-table:not(.annuary-table) { min-width:1050px; font-size:14px; }
+.query-table-view .result-table:not(.annuary-table) th { font-size:14px; white-space:normal; padding:14px; }
+.query-table-view .result-table:not(.annuary-table) td { padding:14px; }
+.query-table-view .result-table:not(.annuary-table) th:first-child { min-width:190px; width:24%; position:sticky; left:0; z-index:1; background:#f4f7f3; }
+.query-table-view .result-table:not(.annuary-table) td { min-width:115px; }
+.query-table-view .result-table:not(.annuary-table) tbody tr:nth-child(even) td { background:#f8faf8; }
 .query-table-context { margin:16px 0; font-size:13px; }
 .province-map { margin:16px 0; }
 .province-map svg { display:block; width:100%; height:auto; min-height:220px; }
