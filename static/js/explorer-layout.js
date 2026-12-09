@@ -103,6 +103,9 @@
     return panel;
   }
   function activate(id) {
+    if (kind === "table") {
+      try { sessionStorage.setItem("rnc-table-tab", id); } catch {}
+    }
     tabs.forEach(tab => {
       const active = tab.id === id;
       tab.button.setAttribute("aria-selected", String(active));
@@ -119,7 +122,82 @@
   grid.hidden = true;
   originalPanel.querySelector(":scope > summary").hidden = true;
   originalPanel.open = true;
-  if (["map", "table"].includes(kind)) {
+  if (kind === "table") {
+    form.querySelector('[data-field="metric"]').hidden = true;
+    const controls = form.querySelector("[data-annuary-controls]");
+    if (controls) {
+      for (const [id, label] of [
+        ["templates", "Plantillas"], ["structure", "Estructura"], ["presentation", "Presentación"],
+      ]) {
+        const content = controls.querySelector(`[data-annuary-tab="${id}"]`);
+        if (content) addTab(id, label).append(content);
+      }
+      controls.remove();
+    }
+    let savedTab = "templates";
+    try { savedTab = sessionStorage.getItem("rnc-table-tab") || savedTab; } catch {}
+    activate(tabs.some(tab => tab.id === savedTab) ? savedTab : "templates");
+    workspace.classList.add("query-workspace-with-rail");
+    return;
+  }
+  if (kind === "map") {
+    const mapPanel = addTab("appearance", "Presentación");
+    const map = workspace.querySelector(".province-map");
+    if (map) {
+      const palettes = {
+        default: ["#e1f0ec", "#abd7cc", "#69b8a6", "#258e7b", "#075e5b"],
+        blue: ["#e4eef9", "#b2d1eb", "#77abd7", "#3677ac", "#144573"],
+        orange: ["#fff1df", "#f9d2a6", "#edaa65", "#c97637", "#8d421c"],
+      };
+      const paletteLabel = document.createElement("label");
+      paletteLabel.textContent = t("Paleta del mapa");
+      const selectPalette = document.createElement("select");
+      for (const [key, label] of Object.entries({default: "Verde", blue: "Azul", orange: "Naranja"})) {
+        selectPalette.add(new Option(t(label), key));
+      }
+      const legendLabel = document.createElement("label");
+      const legend = document.createElement("input");
+      legend.type = "checkbox";
+      legendLabel.append(legend, ` ${t("Mostrar leyenda")}`);
+      try {
+        const chosen = localStorage.getItem("rnc-map-palette");
+        selectPalette.value = Object.hasOwn(palettes, chosen) ? chosen : "default";
+        legend.checked = localStorage.getItem("rnc-map-legend") !== "false";
+      } catch { legend.checked = true; }
+      function updateMap(event) {
+        event?.stopPropagation();
+        const colors = palettes[selectPalette.value];
+        for (const path of map.querySelectorAll("[data-map-bin]")) {
+          path.setAttribute("fill", colors[path.dataset.mapBin] || "#dedede");
+        }
+        for (const swatch of map.querySelectorAll("[data-map-swatch]")) {
+          swatch.style.setProperty("--map-color", colors[swatch.dataset.mapSwatch]);
+        }
+        const mapLegend = map.querySelector(".province-map-legend");
+        if (mapLegend) mapLegend.hidden = !legend.checked;
+        try {
+          localStorage.setItem("rnc-map-palette", selectPalette.value);
+          localStorage.setItem("rnc-map-legend", String(legend.checked));
+        } catch {}
+      }
+      selectPalette.addEventListener("change", updateMap);
+      legend.addEventListener("change", updateMap);
+      paletteLabel.append(selectPalette);
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "button-secondary";
+      download.textContent = t("Descargar mapa configurado");
+      download.addEventListener("click", () => {
+        const svg = new XMLSerializer().serializeToString(map.querySelector("svg"));
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"}));
+        link.download = "rnc-mapa.svg";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      });
+      mapPanel.append(paletteLabel, legendLabel, download);
+      updateMap();
+    }
     activate("filters");
     workspace.classList.add("query-workspace-with-rail");
     return;
@@ -127,6 +205,13 @@
   const view = addTab("view", circular ? "Composición" : points ? "Puntos" : ["line", "trend", "curve"].includes(kind) ? "Líneas" : "Barras");
   const canvas = document.getElementById("result-chart");
   const chart = window.Chart && canvas ? Chart.getChart(canvas) : null;
+  const preferenceKey = `rnc-chart-style-${kind}`;
+  let preferences = {};
+  try { preferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
+  if (!preferences || typeof preferences !== "object") preferences = {};
+  function updateChart() {
+    chart?.update("none");
+  }
   function setting(label, type, initial, apply, bounds = {}, target = view) {
     const wrapper = document.createElement("label");
     wrapper.className = "query-view-setting";
@@ -134,17 +219,45 @@
     title.textContent = t(label);
     const input = document.createElement("input");
     input.type = type;
-    if (type === "checkbox") input.checked = initial;
-    else input.value = initial;
     Object.assign(input, bounds);
+    const remembered = Object.hasOwn(preferences, label) ? preferences[label] : initial;
+    if (type === "checkbox") input.checked = Boolean(remembered);
+    else input.value = remembered;
     input.disabled = !chart;
+    const current = () => type === "checkbox" ? input.checked : type === "range" ? Number(input.value) : input.value;
+    if (chart && Object.hasOwn(preferences, label)) apply(current());
     wrapper.append(title, input);
     target.append(wrapper);
     wrapper.addEventListener("change", event => {
       event.stopPropagation();
       if (!chart) return;
-      apply(type === "checkbox" ? input.checked : Number(input.value));
-      chart.update();
+      apply(current());
+      preferences[label] = current();
+      try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch {}
+      updateChart();
+    });
+  }
+  setting("Título del gráfico", "text", chart?.options.plugins.title.text || "", value => {
+    chart.options.plugins.title.text = value.trim();
+    chart.options.plugins.title.display = Boolean(value.trim());
+  }, {maxLength: 120});
+  setting("Mostrar subtítulo", "checkbox", true, value => {
+    chart.options.plugins.subtitle.display = value;
+  });
+  if (chart) {
+    const colors = circular ? chart.data.datasets[0].backgroundColor : chart.data.datasets.map(dataset => dataset.backgroundColor);
+    colors.forEach((color, index) => {
+      const label = circular
+        ? `${t("Color de categoría")} ${index + 1}`
+        : `${t("Color de serie")} ${index + 1}`;
+      setting(label, "color", color, value => {
+        if (circular) chart.data.datasets[0].backgroundColor[index] = value;
+        else {
+          const dataset = chart.data.datasets[index];
+          dataset.backgroundColor = value;
+          dataset.borderColor = value;
+        }
+      });
     });
   }
   if (points) {
@@ -174,6 +287,37 @@
       const names = kind === "scatter" ? ["x", "y"] : points || chart.options.indexAxis === "y" ? ["x"] : ["y"];
       names.forEach(name => { chart.options.scales[name].beginAtZero = value; });
     }, {}, axes);
+    for (const name of ["x", "y"]) {
+      setting(name === "x" ? "Título del eje horizontal" : "Título del eje vertical", "text",
+        chart?.options.scales[name]?.title.text || "", value => {
+          chart.options.scales[name].title.text = value.trim();
+          chart.options.scales[name].title.display = Boolean(value.trim());
+        }, {maxLength: 80}, axes);
+      setting(name === "x" ? "Cuadrícula vertical" : "Cuadrícula horizontal", "checkbox",
+        Boolean(chart?.options.scales[name]?.grid.display), value => {
+          chart.options.scales[name].grid.display = value;
+        }, {}, axes);
+    }
+  }
+  if (chart) {
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "button-secondary";
+    preview.textContent = t("Descargar gráfico configurado");
+    preview.addEventListener("click", () => {
+      chart.stop();
+      updateChart();
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "rnc-grafico.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }, "image/png");
+    });
+    view.append(preview);
+    updateChart();
   }
   activate("filters");
   workspace.classList.add("query-workspace-with-rail");

@@ -563,3 +563,152 @@ msgstr ""
 "Datos sintéticos · método %(method)s · guardado en este navegador. La fecha "
 "de publicación identifica el corte; no indica cuándo se conectó el "
 "dispositivo."
+
+msgid ""
+"%(count)s imágenes en un ZIP. Las tablas grandes se dividen sin reducir el "
+"texto."
+msgstr ""
+"%(count)s imágenes en un ZIP. Las tablas grandes se dividen sin reducir el "
+"texto."
+
+msgid ""
+"%(count)s páginas A4. Se repiten encabezados, identificadores y total al "
+"dividir una tabla."
+msgstr ""
+"%(count)s páginas A4. Se repiten encabezados, identificadores y total al "
+"dividir una tabla."
+
+msgid "Color de categoría"
+msgstr "Color de categoría"
+
+msgid "Color de serie"
+msgstr "Color de serie"
+
+msgid "Cuadro"
+msgstr "Cuadro"
+
+msgid "Cuadro %(number)s"
+msgstr "Cuadro %(number)s"
+
+msgid "Cuadros de incidencia"
+msgstr "Cuadros de incidencia"
+
+msgid "Descargar gráfico configurado"
+msgstr "Descargar gráfico configurado"
+
+msgid "Descargar mapa configurado"
+msgstr "Descargar mapa configurado"
+
+msgid ""
+"Diez categorías principales por %(indicator)s. El total incluye todo el "
+"universo seleccionado del cuadro."
+msgstr ""
+"Diez categorías principales por %(indicator)s. El total incluye todo el "
+"universo seleccionado del cuadro."
+
+msgid "Edades: %(ages)s"
+msgstr "Edades: %(ages)s"
+
+msgid ""
+"El gráfico muestra las siete categorías mayores y agrupa el resto en Otras "
+"categorías. La tabla muestra las categorías principales y el total del "
+"universo."
+msgstr ""
+"El gráfico muestra las siete categorías mayores y agrupa el resto en Otras "
+"categorías. La tabla muestra las categorías principales y el total del "
+"universo."
+
+msgid "Escriba grupos separados por comas, por ejemplo 20–29, 30–44, 60+."
+msgstr "Escriba grupos separados por comas, por ejemplo 20–29, 30–44, 60+."
+
+msgid "Estas dimensiones no pueden cruzarse en el agregado publicado."
+msgstr "Estas dimensiones no pueden cruzarse en el agregado publicado."
+
+msgid "Exportar tablas"
+msgstr "Exportar tablas"
+
+msgid "Frecuencia (%)"
+msgstr "Frecuencia (%)"
+
+msgid "Gris: sin datos"
+msgstr "Gris: sin datos"
+
+msgid "Grupo 1"
+msgstr "Grupo 1"
+
+msgid "Incidencia por %(dimension)s"
+msgstr "Incidencia por %(dimension)s"
+
+msgid "Indique un solo intervalo para la población de la tabla."
+msgstr "Indique un solo intervalo para la población de la tabla."
+
+msgid "La selección no contiene registros."
+msgstr "La selección no contiene registros."
+
+msgid "Los cuadros del mismo grupo se reunirán en una imagen."
+msgstr "Los cuadros del mismo grupo se reunirán en una imagen."
+
+msgid "Los grupos deben tener límites válidos y no solaparse."
+msgstr "Los grupos deben tener límites válidos y no solaparse."
+
+msgid "Mostrar leyenda"
+msgstr "Mostrar leyenda"
+
+msgid "N.º de tumores"
+msgstr "N.º de tumores"
+
+msgid "No se pudo generar el archivo."
+msgstr "No se pudo generar el archivo."
+
+msgid "Paleta del mapa"
+msgstr "Paleta del mapa"
+
+msgid "Parte %(current)s de %(total)s"
+msgstr "Parte %(current)s de %(total)s"
+
+msgid "Población"
+msgstr "Población"
+
+msgid "Preparando la exportación…"
+msgstr "Preparando la exportación…"
+
+msgid "Reduzca los grupos o seleccione filtros para mostrar hasta 24 cuadros."
+msgstr ""
+"Reduzca los grupos o seleccione filtros para mostrar hasta 24 cuadros."
+
+msgid "Seleccione menos columnas o indicadores para mostrar la tabla."
+msgstr "Seleccione menos columnas o indicadores para mostrar la tabla."
+
+msgid "Seleccione una dimensión de filas disponible."
+msgstr "Seleccione una dimensión de filas disponible."
+
+msgid "Tasas por %(scale)s habitantes."
+msgstr "Tasas por %(scale)s habitantes."
+
+msgid "Todas las edades"
+msgstr "Todas las edades"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Un CSV con los encabezados de cada grupo."
+msgstr "Un CSV con los encabezados de cada grupo."
+
+msgid "Un libro con una hoja por tabla."
+msgstr "Un libro con una hoja por tabla."
+
+msgid "Una imagen. Las tablas anchas se dividen en partes legibles."
+msgstr "Una imagen. Las tablas anchas se dividen en partes legibles."
+
+msgid "Universo %(code)s"
+msgstr "Universo %(code)s"
+
+msgid ""
+"Use límites que incluyan quinquenios completos. Para el último grupo use "
+"85+."
+msgstr ""
+"Use límites que incluyan quinquenios completos. Para el último grupo use "
+"85+."
+
+msgid "— indica un cálculo no disponible."
+msgstr "— indica un cálculo no disponible."

@@ -1,0 +1,74 @@
+{% load i18n %}
+<div class="annuary-controls" data-annuary-controls {% if filters.chart != "table" %}hidden{% endif %}>
+  <div data-annuary-tab="templates">
+    <label>{% translate "Plantilla" %}
+      <select name="table_preset">
+        <option value="auto">{% translate "Automática según los filtros" %}</option>
+        {% for key, preset in annuary_presets.items %}
+        <option value="{{ key }}"{% if annuary_controls.table_preset == key %} selected{% endif %}>{{ preset.0 }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>{% translate "Intervalo de edad de la tabla" %}
+      <input name="table_age_range" maxlength="12" value="{{ annuary_controls.table_age_range }}" placeholder="20–44">
+    </label>
+  </div>
+  <div data-annuary-tab="structure">
+    <label>{% translate "Filas" %}
+      <select name="table_rows">
+        <option value="">{% translate "Según la plantilla" %}</option>
+        {% for key, label in dimensions.items %}<option value="{{ key }}"{% if annuary_controls.table_rows == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {% for field, label, selected in annuary_axes %}
+    <label>{{ label }}
+      <select name="{{ field }}">
+        <option value="auto">{% translate "Según la plantilla" %}</option>
+        <option value="none"{% if selected == "none" %} selected{% endif %}>{% translate "Ninguno" %}</option>
+        {% for key, dimension in dimensions.items %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ dimension }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    <label>{% translate "Grupos de años" %}
+      <input name="table_year_groups" maxlength="180" value="{{ annuary_controls.table_year_groups }}" placeholder="2014–2016, 2022">
+    </label>
+    <label>{% translate "Grupos de edad (quinquenios completos)" %}
+      <input name="table_age_groups" maxlength="180" value="{{ annuary_controls.table_age_groups }}" placeholder="20–29, 30–44, 45–59, 60+">
+    </label>
+    <fieldset>
+      <legend>{% translate "Indicadores (vacío aplica la plantilla)" %}</legend>
+      {% for key, label in annuary_measures %}
+      <label class="annuary-check"><input type="checkbox" name="table_measures" value="{{ key }}"{% if key in annuary_controls.table_measures %} checked{% endif %}>{{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <label>{% translate "Elegir las diez mayores por" %}
+      <select name="table_rank">
+        <option value="">{% translate "Frecuencia absoluta (predeterminada)" %}</option>
+        {% for key, label in annuary_measures %}<option value="{{ key }}"{% if annuary_controls.table_rank == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% translate "Orden de las diez filas" %}
+      <select name="table_order">
+        <option value="">{% translate "Según la plantilla" %}</option>
+        <option value="rank"{% if annuary_controls.table_order == "rank" %} selected{% endif %}>{% translate "De mayor a menor" %}</option>
+        <option value="code"{% if annuary_controls.table_order == "code" %} selected{% endif %}>{% translate "Código ascendente" %}</option>
+      </select>
+    </label>
+  </div>
+  <div data-annuary-tab="presentation">
+    <label>{% translate "Título" %}<input name="table_title" maxlength="120" value="{{ annuary_controls.table_title }}"></label>
+    <label>{% translate "Estilo de tabla" %}
+      <select name="table_style">
+        <option value="annuary">{% translate "Anuario" %}</option>
+        <option value="compact"{% if annuary_controls.table_style == "compact" %} selected{% endif %}>{% translate "Compacto" %}</option>
+        <option value="striped"{% if annuary_controls.table_style == "striped" %} selected{% endif %}>{% translate "Filas alternas" %}</option>
+      </select>
+    </label>
+    <label>{% translate "Código en columna independiente" %}
+      <select name="table_code"><option value="yes">{% translate "Mostrar" %}</option><option value="no"{% if annuary_controls.table_code == "no" %} selected{% endif %}>{% translate "Ocultar" %}</option></select>
+    </label>
+    <label>{% translate "Columna del total de los grupos" %}
+      <select name="table_total_column"><option value="auto">{% translate "Según la plantilla" %}</option><option value="yes"{% if annuary_controls.table_total_column == "yes" %} selected{% endif %}>{% translate "Mostrar" %}</option><option value="no"{% if annuary_controls.table_total_column == "no" %} selected{% endif %}>{% translate "Ocultar" %}</option></select>
+    </label>
+  </div>
+</div>

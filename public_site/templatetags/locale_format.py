@@ -21,3 +21,9 @@ def localized_number(value, decimal_places=0):
         )
     except (TypeError, ValueError):
         return value
+
+
+@register.filter
+def annuary_number(value):
+    """Keep precision for calculated values without padding integer counts."""
+    return localized_number(value, 0 if isinstance(value, int) else 2)

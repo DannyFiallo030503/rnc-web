@@ -145,6 +145,10 @@
       const categoryCount=dimension=>form.querySelectorAll(`input[name="${dimensionField[dimension]}"]`).length;
       function prepareChart() {
         const chart=get("chart").value;
+        if (chart === "table") {
+          get("metric").value = "count";
+          return;
+        }
         const rule=compatibilityData[chart];
         if(!rule)return;
         // Each chart starts with a complete, compatible selection.
@@ -283,6 +287,22 @@
           form.querySelectorAll('input[name="municipality"]:checked').forEach(input=>{if(provinces.length && !provinces.includes(input.value.slice(0,2)))input.checked=false;});
         }
         if(event.target===get("chart"))prepareChart();
+        if(event.target.name==="table_preset") {
+          const preset = event.target.value;
+          const nextCohort = preset === "child" ? "child" :
+            ["leading", "adult", "young", "middle", "older", "senior", "detail", "apparatus"].includes(preset) ? "adult" : null;
+          if (nextCohort && get("cohort").value !== nextCohort) {
+            get("cohort").value = nextCohort;
+            form.querySelectorAll('input[name="age"], input[name="site"]').forEach(input => { input.checked = false; });
+          }
+          for (const name of ["table_rows", "table_column", "table_column2", "table_panels", "table_age_range"]) {
+            const input = get(name);
+            if (input.tagName === "SELECT") input.selectedIndex = 0;
+            else input.value = "";
+          }
+          form.querySelectorAll('input[name="table_measures"]').forEach(input => { input.checked = false; });
+          if (preset === "detail") get("table_order").value = "code";
+        }
         if(["cohort","dimension"].includes(event.target.name)) {
           get("metric").value="count";
           if(get("dimension").value==="stage")get("cohort").value="adult";
