@@ -145,7 +145,7 @@
     const height = pdfMode ? 794 : Math.max(660, 240 + block.labels.length * 34);
     const outer = svgNode("svg", {width, height, viewBox: `0 0 ${width} ${height}`,
       "font-family": "Arial, sans-serif", role: "img"});
-    const title = `${payload.chart_label} · ${heading}`;
+    const title = [payload.chart_label, block.type === "map" && payload.metric, heading].filter(Boolean).join(" · ");
     outer.append(svgNode("title", {}, title));
     outer.append(svgNode("rect", {x: 0, y: 0, width, height, fill: "#fff"}));
     const text = (value, y, size = 13) => svgNode("text", {

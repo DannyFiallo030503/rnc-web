@@ -320,6 +320,8 @@ def explorer(request):
             if key in query:
                 query.setlist(key, [value for value in query.getlist(key) if value])
     defaults = {"dimension": "site", "unit": "tumors", "metric": "count", "chart": "bar", "cohort": "all", "chart_order": "rank"}
+    if query.get("chart") == "map":
+        defaults.update(dimension="territory", metric="rate")
     for key, value in defaults.items():
         if key not in query:
             query[key] = value

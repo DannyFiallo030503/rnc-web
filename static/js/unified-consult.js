@@ -5,6 +5,7 @@
   const categoryLabel=value=>{const text=String(value);if(text.startsWith("Etapa · código "))return t("Etapa")+" · "+t("código")+" "+text.slice(15);const index=text.indexOf(" · ");return index<0 ? t(text):text.slice(0,index+3)+t(text.slice(index+3));};
   const fields={year:"period",territory:"territory",municipality:"municipality",sex:"sex",age:"age_group",site:"site"};
   const defaults={cohort:"all",dimension:"site",metric:"count",unit:"tumors",chart:"bar",chart_order:"rank"};
+  const queryDefaults = chart => chart === "map" ? {...defaults, chart, dimension: "territory", metric: "rate"} : defaults;
   const status=document.getElementById("connection-status");
   if(!status)return;
   let connected=null,pkg=null,db=null,worker=null,workerVersion=null,sequence=0,current=null,installPrompt=null,geometry=null,refreshing=false;
@@ -48,15 +49,15 @@
     return params;
   }
   function paramsFromURL() {
-    const query = new URLSearchParams(location.search), params = {...defaults};
-    for (const key of Object.keys(defaults)) params[key] = query.get(key) || defaults[key];
+    const query = new URLSearchParams(location.search), params = {...queryDefaults(query.get("chart"))};
+    for (const key of Object.keys(defaults)) params[key] = query.get(key) || params[key];
     for (const key of Object.keys(fields)) params[key] = query.getAll(key).filter(Boolean);
     params.page = Number(query.get("page")) || 1;
     return readTableControls(query, params);
   }
   function paramsFromForm(form) {
-    const data = new FormData(form), params = {...defaults, page: 1};
-    for (const key of Object.keys(defaults)) params[key] = data.get(key) || defaults[key];
+    const data = new FormData(form), params = {...queryDefaults(data.get("chart")), page: 1};
+    for (const key of Object.keys(defaults)) params[key] = data.get(key) || params[key];
     for (const key of Object.keys(fields)) params[key] = data.getAll(key);
     return readTableControls(data, params);
   }
@@ -143,13 +144,13 @@
     table.append(thead,body);scroll.append(table);container.append(scroll);
     if(!all && pages>1){const nav=node("nav",undefined,"pagination");nav.setAttribute("aria-label",t("Paginación de resultados"));for(const [text,target] of [[t("Anterior"),page-1],[t("Siguiente"),page+1]])if(target>=1 && target<=pages){const link=node("a",text);link.href=queryURL({...params,page:target})+"#visualizacion";nav.append(link);}nav.insertBefore(node("span",`${t("Página")} ${page} / ${pages}`),nav.lastChild);container.append(nav);}
   }
-  function renderMap(container, rows, range) {
+  function renderMap(container, rows, {map_range, axis_unit}) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", pkg.map_geometry.viewbox);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", t("Mapa de incidencia por provincia"));
     const values = new Map(rows.map(row => [row.display_label, row.value]));
-    const [minimum, maximum] = range || [0, 0];
+    const [minimum, maximum] = map_range || [0, 0];
     const colors = ["#e1f0ec", "#abd7cc", "#69b8a6", "#258e7b", "#075e5b"];
     for (const region of pkg.map_geometry.regions) {
       const path = document.createElementNS(svg.namespaceURI, "path");
@@ -175,7 +176,7 @@
       swatch.style.setProperty("--map-color", color);
       legend.append(swatch);
     });
-    legend.append(node("span", number(maximum)), node("span", t("Gris: sin datos mostrados")));
+    legend.append(node("span", number(maximum)), node("span", axis_unit), node("span", t("Gris: sin datos mostrados")));
     caption.append(legend, node("small", "geoBoundaries · © OpenStreetMap contributors / Wambacher · ODbL 1.0 · 2017"));
     wrapper.append(caption, svg);
     container.append(wrapper);
@@ -189,7 +190,7 @@
     window.RncAnnuaryView.stamp(matrix || payload);
     if (matrix) payload.created_at = matrix.created_at;
     panel.dataset.chartResult = "";
-    if(params.chart==="map")renderMap(panel, rows.slice(0, window.RncChartLayout.displaySize), payload.map_range);
+    if(params.chart==="map")renderMap(panel, rows.slice(0, window.RncChartLayout.displaySize), payload);
     else if(params.chart!=="table" && rows.length){const frame=node("div",undefined,"chart-frame");canvas=node("canvas");canvas.id="result-chart";canvas.setAttribute("role","img");canvas.setAttribute("aria-label",t("Gráfico de la consulta; valores disponibles en la tabla inferior"));frame.append(canvas);panel.append(frame);}
     const payloadNode=node("script");payloadNode.id="chart-payload";payloadNode.type="application/json";payloadNode.textContent=JSON.stringify(payload);panel.append(payloadNode);
     panel.append(node("p",payload.filter_summary,"muted"));if(payload.display_note)panel.append(node("p",payload.display_note,"muted"));

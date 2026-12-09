@@ -154,7 +154,7 @@
         // Each chart starts with a complete, compatible selection.
         form.querySelectorAll('.query-multi-option input').forEach(input=>{input.checked=false;});
         get("unit").value="tumors";
-        get("metric").value="count";
+        get("metric").value=chart==="map" ? "rate" : "count";
         let dimension=["pie","doughnut"].includes(chart) ? "sex" : ["line","trend"].includes(chart) ? "period" : chart==="curve" ? "age_group" : ["scatter","strip","swarm","map"].includes(chart) ? "territory" : "site";
         if(!rule.dimensions.includes(dimension) || categoryCount(dimension)<2) {
           dimension=rule.dimensions.find(value=>categoryCount(value)>=2) || rule.dimensions[0];
@@ -313,7 +313,7 @@
           if (preset === "detail") get("table_order").value = "code";
         }
         if(["cohort","dimension"].includes(event.target.name)) {
-          get("metric").value="count";
+          if (get("chart").value !== "map") get("metric").value="count";
           if(get("dimension").value==="stage")get("cohort").value="adult";
           form.querySelectorAll('input[name="age"],input[name="site"]').forEach(input=>{input.checked=false;});
         }

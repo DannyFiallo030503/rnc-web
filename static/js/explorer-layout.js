@@ -141,6 +141,7 @@
     return;
   }
   if (kind === "map") {
+    filters.prepend(form.querySelector('[data-field="metric"]'));
     const mapPanel = addTab("appearance", "Presentación");
     const map = workspace.querySelector(".province-map");
     if (map) {

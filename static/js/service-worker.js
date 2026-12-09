@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-chart-batches-1";
+const CACHE = "rnc-public-shell-map-metric-1";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];
