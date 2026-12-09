@@ -4489,3 +4489,26 @@ msgstr "Gray: no data"
 
 msgid "Población"
 msgstr "Population"
+msgid "Categorías %(first)s–%(last)s de %(total)s"
+msgstr "Categories %(first)s–%(last)s of %(total)s"
+
+msgid "La composición se calcula sobre las categorías mostradas."
+msgstr "Composition is calculated from the categories shown."
+
+msgid "Sin datos mostrados"
+msgstr "No data shown"
+
+msgid "Gris: sin datos mostrados"
+msgstr "Gray: no data shown"
+
+msgid "Exportar gráficos"
+msgstr "Export charts"
+
+msgid "%(count)s gráficos, uno por página."
+msgstr "%(count)s charts, one per page."
+
+msgid "Un gráfico."
+msgstr "One chart."
+
+msgid "%(count)s gráficos en un ZIP."
+msgstr "%(count)s charts in one ZIP file."

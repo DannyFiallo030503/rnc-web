@@ -187,14 +187,7 @@
       download.type = "button";
       download.className = "button-secondary";
       download.textContent = t("Descargar mapa configurado");
-      download.addEventListener("click", () => {
-        const svg = new XMLSerializer().serializeToString(map.querySelector("svg"));
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"}));
-        link.download = "rnc-mapa.svg";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      });
+      download.dataset.chartExport = "svg";
       mapPanel.append(paletteLabel, legendLabel, download);
       updateMap();
     }
@@ -304,18 +297,7 @@
     preview.type = "button";
     preview.className = "button-secondary";
     preview.textContent = t("Descargar gráfico configurado");
-    preview.addEventListener("click", () => {
-      chart.stop();
-      updateChart();
-      canvas.toBlob(blob => {
-        if (!blob) return;
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "rnc-grafico.png";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      }, "image/png");
-    });
+    preview.dataset.chartExport = "png";
     view.append(preview);
     updateChart();
   }

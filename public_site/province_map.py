@@ -29,10 +29,10 @@ def geometries():
     return regions
 
 
-def map_context(table):
+def map_context(table, value_range=None):
     by_name = {row.get("display_label", row["label"]): row["value"] for row in table}
     values = [value for value in by_name.values() if value is not None]
-    minimum, maximum = (min(values), max(values)) if values else (0, 0)
+    minimum, maximum = value_range if value_range is not None else (min(values), max(values)) if values else (0, 0)
     all_points = [point for region in geometries() for polygon in region["polygons"] for ring in polygon for point in ring]
     west = min(point[0] for point in all_points)
     east = max(point[0] for point in all_points)

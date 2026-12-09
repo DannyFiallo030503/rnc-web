@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-annuary-20261209-export-v4";
+const CACHE = "rnc-public-shell-chart-batches-1";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];
@@ -35,6 +35,7 @@ const ASSETS = [
   "/static/js/annuary-download.js",
   "/static/js/annuary-export.js",
   "/static/js/charts.js",
+  "/static/js/chart-export.js",
   "/static/js/chart-layout.js",
   "/static/vendor/chart.umd.min.js",
   "/static/images/favicon.svg",

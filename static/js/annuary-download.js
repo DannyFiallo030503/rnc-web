@@ -78,6 +78,7 @@
       fullWidth(matrix.title, 1);
       if (matrix.population_note) fullWidth(matrix.population_note);
       if (block.label) fullWidth(block.label, 1);
+      block.legend.forEach(line => fullWidth(line));
       const firstHeader = content.length + 1;
       block.headers.forEach((headers, depth) => {
         const cells = depth === 0 ? [...fixed] : fixed.map(() => "");
@@ -99,7 +100,6 @@
       block.rows.forEach(row => add(values(row)));
       add(values(block.total), 1);
       fullWidth(matrix.created_label, 1);
-      block.legend.forEach(line => fullWidth(line));
 
       const id = index + 1, target = `worksheets/sheet${id}.xml`;
       sheets.push(`<sheet name="${escape(t("Cuadro"))} ${id}" sheetId="${id}" r:id="rId${id}"/>`);
@@ -123,8 +123,8 @@
   function csv(matrix) {
     const records = window.RncAnnuaryView.sections(matrix).flatMap((section, index) => {
       const block = matrix.blocks[index];
-      return [[matrix.title, section.label], [matrix.population_note], section.headers, ...section.rows,
-        [matrix.created_label], ...block.legend.map(line => [line]), []];
+      return [[matrix.title, section.label], [matrix.population_note], ...block.legend.map(line => [line]),
+        section.headers, ...section.rows, [matrix.created_label], []];
     });
     const quote = value => {
       let content = String(value ?? "");
@@ -156,7 +156,7 @@
     }
   }
 
-  async function pdf(frames, orientation) {
+  async function pdf(frames, orientation, render = window.RncAnnuaryLayout.svg) {
     // Put the shared SVG drawing on each A4 page at its intended physical size.
     const chunks = [], offsets = [0];
     let size = 0;
@@ -178,7 +178,7 @@
     object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map(id => `${id} 0 R`).join(" ")}] >>`);
     for (const [index, frame] of frames.entries()) {
       const page = pages[index];
-      const bitmap = await raster(window.RncAnnuaryLayout.svg(frame), "image/jpeg");
+      const bitmap = await raster(render(frame), "image/jpeg");
       const jpeg = new Uint8Array(await bitmap.blob.arrayBuffer());
       object(page, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /Picture ${page+1} 0 R >> >> /Contents ${page+2} 0 R >>`);
       object(page+1, `<< /Type /XObject /Subtype /Image /Width ${bitmap.width} /Height ${bitmap.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, "\nendstream");

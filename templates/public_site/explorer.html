@@ -19,7 +19,7 @@
 
   <div class="query-results{% if filters.chart == 'table' %} query-table-view{% endif %}" id="visualizacion">
   {% if table and filters.chart != "table" %}
-  <section class="panel">
+  <section class="panel" data-chart-result>
     <div class="panel-heading">
       <h2>{% translate "Visualización" %}</h2>
       <div class="query-result-actions"><a class="query-edit-filters" href="#filtros">{% translate "Cambiar filtros" %}</a></div>
@@ -36,12 +36,15 @@
     {% endif %}
     {{ chart_payload|json_script:"chart-payload" }}
     {% if chart_payload.display_note %}<p class="muted" role="note">{{ chart_payload.display_note }}</p>{% endif %}
+    {% if chart_payload.composition_note %}<p class="muted">{{ chart_payload.composition_note }}</p>{% endif %}
     <p class="muted"><strong>{% translate "Filtros aplicados:" %}</strong> {{ chart_payload.filter_summary }}<br>{{ chart_payload.chart_label }}. {% translate "Eje de valores:" %} {{ chart_payload.axis_unit }}.{% if filters.chart == "scatter" %} {% translate "El tamaño agrupa categorías con iguales frecuencias; los ejes conservan los conteos exactos de tumores y personas distintas." %}{% endif %}{% if filters.chart == "percent" %} {% translate "Cada barra suma 100 % y muestra la distribución por sexo dentro de esa categoría." %}{% endif %}{% if filters.chart == "swarm" %} {% translate "La separación vertical de los puntos solo facilita distinguirlos; no representa otro indicador." %}{% endif %}</p>
+    <footer class="annuary-footer">
+      <p class="annuary-stamp"><time datetime="{{ chart_payload.created_at }}">{{ chart_payload.created_label }}</time></p>
+    </footer>
     <div class="actions export-actions">
-      <button type="submit" form="query-form" name="format" value="png">{% translate "Imagen PNG" %}</button>
-      <button type="submit" form="query-form" name="format" value="svg">{% translate "Vector SVG" %}</button>
-      <button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button>
+      <button type="button" data-chart-export>{% translate "Exportar gráficos" %}</button>
     </div>
+    <noscript><button type="submit" form="query-form" name="format" value="pdf">{% translate "Informe PDF" %}</button></noscript>
   </section>
   {% endif %}
   {% if annuary_matrix %}{% include "public_site/annuary_matrix.html" %}
@@ -53,4 +56,5 @@
   </div>
 </div>{% endif %}
 {% include "public_site/annuary_export_dialog.html" %}
+{% include "public_site/chart_export_dialog.html" %}
 {% endblock %}

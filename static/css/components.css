@@ -207,6 +207,9 @@
   font-size: .82rem;
   color: #52635b;
 }
+#query-form [data-field="chart_order"][hidden] { display: none; }
+.annuary-notes { color: #52635b; font-size: .875rem; }
+.annuary-notes p { margin: .22rem 0; }
 .annuary-footer p { margin: .22rem 0; }
 .annuary-footer .annuary-stamp { color: #30453c; font-weight: 600; }
 
@@ -239,6 +242,7 @@
   color: inherit;
   font: inherit;
 }
+.annuary-export-form [type=checkbox] { width: auto; min-height: auto; }
 .annuary-export-form fieldset {
   margin: .25rem 0 0;
   min-width: 0;

@@ -281,6 +281,15 @@
         get("metric").dataset.compatError=asr.selected && asr.disabled ? t("El ajuste por edad requiere todos los grupos de edad y otra dimensión.") : "";
       }
       compatible();
+      const chartOrder = form.elements.namedItem("chart_order");
+      if (chartOrder) {
+        const updateChartOrder = () => {
+          const visible = form.elements.chart.value !== "table" && ["site", "site_group"].includes(form.elements.dimension.value);
+          chartOrder.closest("[data-field]").hidden = !visible;
+        };
+        form.addEventListener("change", updateChartOrder);
+        updateChartOrder();
+      }
       form.addEventListener("change",event=>{
         if(event.target.name==="territory") {
           const provinces=[...form.querySelectorAll('input[name="territory"]:checked')].map(item=>item.value);

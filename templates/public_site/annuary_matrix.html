@@ -11,6 +11,7 @@
   </details>
   {% endif %}
   {% for block in annuary_matrix.blocks %}
+  {% if block.legend %}<div class="annuary-notes">{% for line in block.legend %}<p>{{ line }}</p>{% endfor %}</div>{% endif %}
   <div class="table-scroll annuary-scroll" tabindex="0" role="region" aria-label="{{ annuary_matrix.title }} {{ block.label }}">
     <table class="result-table annuary-table annuary-{{ annuary_matrix.style }}">
       <caption>{{ block.label|default:annuary_matrix.title }}</caption>
