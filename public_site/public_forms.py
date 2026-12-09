@@ -99,6 +99,11 @@ class ExplorerForm(AccessibleForm, forms.Form):
             label=_("Tipo de gráfico"),
             choices=list(charts.items()),
         )
+        self.fields["chart_order"] = forms.ChoiceField(
+            label=_("Orden del gráfico"),
+            choices=[("rank", _("Mayor a menor")), ("code", _("Código tumoral (CIE-10 o CICN)"))],
+            required=False,
+        )
         for key, field in self.fields.items():
             field.widget.attrs["data-label"] = field.label
 

@@ -36,10 +36,10 @@ def export_tables(fmt, matrix):
         for block, headers, rows in sections:
             writer.writerow([safe(matrix["title"]), safe(block["label"])])
             writer.writerow([matrix["population_note"]])
+            writer.writerows([line] for line in block["legend"])
             writer.writerow(headers)
             writer.writerows([safe(cell) for cell in row] for row in rows)
             writer.writerow([matrix["created_label"]])
-            writer.writerows([line] for line in block["legend"])
             writer.writerow([])
         data = "\ufeff" + stream.getvalue()
     elif fmt == "xlsx":
@@ -54,6 +54,8 @@ def export_tables(fmt, matrix):
             sheet = book.create_sheet(f"Cuadro {index}")
             sheet.append([matrix["title"], block["label"]])
             sheet.append([matrix["population_note"]])
+            for line in block["legend"]:
+                sheet.append([line])
             header_start = sheet.max_row + 1
             for depth, headings in enumerate(block["headers"]):
                 sheet.append([*(row_head if depth == 0 else [""] * len(row_head)),
@@ -69,10 +71,9 @@ def export_tables(fmt, matrix):
             for row in rows:
                 sheet.append(row)
             total_row = sheet.max_row
-            for line in [matrix["created_label"], *block["legend"]]:
-                sheet.append([line])
-                sheet.merge_cells(start_row=sheet.max_row, start_column=1,
-                                  end_row=sheet.max_row, end_column=len(_headers))
+            sheet.append([matrix["created_label"]])
+            sheet.merge_cells(start_row=sheet.max_row, start_column=1,
+                              end_row=sheet.max_row, end_column=len(_headers))
             if header_start < header_end:
                 for column in range(1, len(row_head) + 1):
                     sheet.merge_cells(start_row=header_start, start_column=column,
@@ -169,7 +170,12 @@ def _render_images(fmt, matrix, row_head, *, pdf_target=None):
         y += .3 * len(title) + .1
         context = lines(matrix["population_note"], 135)
         line_text(0, y, context, font=8.8)
-        y += .27 * len(context) + .18
+        y += .27 * len(context) + .10
+        for legend in block["legend"]:
+            wrapped = lines(legend, 135)
+            line_text(0, y, wrapped, font=8.6)
+            y += .27 * len(wrapped)
+        y += .08
 
         axis.hlines(y, 0, width, color="#38483f", linewidth=1.5)
         first = y
@@ -208,10 +214,6 @@ def _render_images(fmt, matrix, row_head, *, pdf_target=None):
         stamp = lines(matrix["created_label"], 126)
         line_text(0, y, stamp, font=8.8, bold=True)
         y += .27 * len(stamp)
-        for legend in block["legend"]:
-            wrapped = lines(legend, 135)
-            line_text(0, y, wrapped, font=8.6)
-            y += .27 * len(wrapped)
         axis.set_ylim(max(7, y + .25), -.05)
 
     parts = list(make_parts())

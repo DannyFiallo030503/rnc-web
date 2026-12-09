@@ -84,3 +84,19 @@ Las páginas informativas no dependen de IndexedDB ni del paquete estadístico. 
 Validación: 8 regresiones de worker, 62 pruebas Django y 81 comprobaciones Chrome aprobadas. Se detuvo realmente el proceso público de prueba manteniendo la red del navegador activa, y después se verificó la recuperación. La simulación de modo independiente no equivale a instalar en todos los sistemas operativos. Los scripts reproducibles son `scripts/test_public_navigation.cjs` y `scripts/review_public_navigation.cjs`; este último recibe una ruta existente de publicaciones públicas y usa servidor y perfil temporal propios.
 
 Trazabilidad: SRC-PRJ-057 → EVD-776..778 → DEC-013; registro en `rnc-research-offline-navigation/docs/04-ux-ui/2026-11-13-navegacion-publica-offline.md`. El servidor público actualizado se ejecuta desde este worktree en `127.0.0.1:8010`, con lectura de la publicación existente, sin iniciar administración ni migrar datos compartidos.
+
+## Actualización de la consulta en la misma página
+
+Con red, la consulta solicita el fragmento de resultados al servidor. Sin red,
+el worker calcula la consulta sobre la publicación guardada. Ambos caminos
+actualizan el mismo espacio de trabajo, conservan la pestaña y el
+desplazamiento, y reutilizan los controles cuyos valores disponibles no
+cambian. La URL sigue representando la consulta y admite volver a una
+selección anterior con el historial. Sin JavaScript, el formulario conserva
+su navegación GET.
+
+En Chromium se comprobó el cambio de indicador del mapa a media página,
+el historial, el cambio a tabla, la pestaña Estructura y el cambio sin
+conexión. A 390 px se mantuvieron el foco y el desplazamiento horizontal
+de las columnas. También se comprobó que el estilo del gráfico se conserva
+y se puede exportar el resultado actualizado.

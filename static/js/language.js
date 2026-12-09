@@ -1,27 +1,97 @@
 "use strict";
 (() => {
-  const form=document.querySelector(".language-picker");if(!form)return;
-  let cookieSynchronized=false, synchronizing=false, applying=false, cookieTask=Promise.resolve();
-  const supported=new Set([...form.querySelectorAll("option")].map(option=>option.value));
-  const save=language=>{const preference={language,revision:Date.now()};try{localStorage.setItem("rnc-language-preference",JSON.stringify(preference));}catch{}navigator.serviceWorker?.controller?.postMessage({type:"rnc-language",...preference,offlineUnavailable:document.documentElement.dataset.offlineUnavailable || ""});};
+  const form = document.querySelector(".language-picker");
+  if (!form) return;
+
+  const select = form.elements.namedItem("language");
+  const supported = new Set([...select.options].map(option => option.value));
+  const preferenceKey = "rnc-language-preference";
+  const publicPages = new Set(["/", "/el-rnc/", "/consulta/", "/consulta-sintetica/", "/consulta-offline/", "/nomencladores/"]);
+  let applying = false;
+  let cookieLanguage = "";
+  let cookieTask = Promise.resolve();
+
+  function readPreference() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferenceKey));
+      if (supported.has(saved?.language)) return saved;
+    } catch {
+      // The language cookie still works when persistent storage is unavailable.
+    }
+    return null;
+  }
+
+  function save(language) {
+    const previous = readPreference()?.revision;
+    const revision = Math.max(Date.now(), Number.isSafeInteger(previous) ? previous + 1 : 0);
+    const preference = {language, revision};
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify(preference));
+    } catch {
+      // Synchronize the cookie and the active worker even without local storage.
+    }
+    navigator.serviceWorker?.controller?.postMessage({type: "rnc-language", ...preference});
+  }
+
   function synchronize(language) {
-    cookieTask=cookieTask.catch(()=>{}).then(async()=>{
-      const data=new FormData(form);data.set("language",language);
-      const response=await fetch(form.action,{method:"POST",body:data,credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Language update failed");cookieSynchronized=true;form.dataset.cookieLanguage=language;
+    cookieTask = cookieTask.catch(() => {}).then(async () => {
+      if (cookieLanguage === language) return;
+      const data = new FormData(form);
+      data.set("language", language);
+      data.delete("next");
+      const response = await fetch(form.action, {
+        method: "POST", body: data, credentials: "same-origin", cache: "no-store",
+        headers: {Accept: "application/json"}, signal: AbortSignal.timeout(4000),
+      });
+      if (!response.ok) throw new Error("Language update failed");
+      cookieLanguage = language;
     });
     return cookieTask;
   }
 
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();event.stopImmediatePropagation();
-    const language=form.elements.namedItem("language").value;if(!supported.has(language))return;
-    const button=form.querySelector("button");button.disabled=true;applying=true;save(language);
-    try{await synchronize(language);}catch{ /* Cached locale shell remains available offline. */ }
-    const url=new URL(location.href);url.searchParams.set("__rnc_locale",language);location.assign(url.href);
-  });
-  form.dataset.localeBound="true";
-  const restoreCookie=()=>{const language=form.elements.namedItem("language").value || document.documentElement.lang;if(applying || cookieSynchronized || synchronizing || !supported.has(language))return;synchronizing=true;synchronize(language).catch(()=>{}).finally(()=>{synchronizing=false;});};
-  addEventListener("online",restoreCookie);
-  document.addEventListener("rnc-connection",event=>{if(event.detail.online)restoreCookie();});
+  function localizedURL(language) {
+    const url = new URL(location.href);
+    url.searchParams.set("__rnc_locale", language);
+    return url;
+  }
 
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const language = select.value;
+    if (applying || !supported.has(language)) return;
+    applying = true;
+    select.disabled = true;
+    form.querySelector("button").disabled = true;
+    save(language);
+    try {
+      await synchronize(language);
+    } catch {
+      // The saved preference and cached public page allow switching offline.
+    }
+    location.assign(localizedURL(readPreference()?.language || language));
+  });
+  select.addEventListener("change", () => form.requestSubmit());
+
+  function reconcilePage() {
+    const language = readPreference()?.language;
+    if (applying || !language || !publicPages.has(location.pathname) ||
+        language === document.documentElement.lang) return;
+    const destination = localizedURL(language);
+    if (destination.href !== location.href) location.replace(destination);
+  }
+
+  function restoreCookie() {
+    const language = readPreference()?.language;
+    if (!applying && language) synchronize(language).catch(() => {});
+  }
+
+  addEventListener("storage", event => {
+    if (event.key === preferenceKey) reconcilePage();
+  });
+  addEventListener("pageshow", reconcilePage);
+  addEventListener("online", restoreCookie);
+  document.addEventListener("rnc-connection", event => {
+    if (event.detail.online) restoreCookie();
+  });
+  reconcilePage();
 })();

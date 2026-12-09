@@ -2,7 +2,8 @@
 (() => {
   window.RncQueryTemplate ||= document.querySelector(".query-workspace")?.cloneNode(true);
   let dismissBound = false;
-  function initialize(root = document) {
+  const queryForms = new WeakMap();
+  function initialize(root = document, focusErrors = true) {
   const t = message => window.gettext ? window.gettext(message) : message;
   const format = (message, values) => window.interpolate
     ? window.interpolate(t(message), values, true)
@@ -154,7 +155,7 @@
         // Each chart starts with a complete, compatible selection.
         form.querySelectorAll('.query-multi-option input').forEach(input=>{input.checked=false;});
         get("unit").value="tumors";
-        get("metric").value="count";
+        get("metric").value=chart==="map" ? "rate" : "count";
         let dimension=["pie","doughnut"].includes(chart) ? "sex" : ["line","trend"].includes(chart) ? "period" : chart==="curve" ? "age_group" : ["scatter","strip","swarm","map"].includes(chart) ? "territory" : "site";
         if(!rule.dimensions.includes(dimension) || categoryCount(dimension)<2) {
           dimension=rule.dimensions.find(value=>categoryCount(value)>=2) || rule.dimensions[0];
@@ -281,6 +282,14 @@
         get("metric").dataset.compatError=asr.selected && asr.disabled ? t("El ajuste por edad requiere todos los grupos de edad y otra dimensión.") : "";
       }
       compatible();
+      function updateChartOrder() {
+        const chartOrder = form.elements.namedItem("chart_order");
+        if (!chartOrder) return;
+        const visible = form.elements.chart.value !== "table" && ["site", "site_group"].includes(form.elements.dimension.value);
+        chartOrder.closest("[data-field]").hidden = !visible;
+      }
+      form.addEventListener("change", updateChartOrder);
+      updateChartOrder();
       form.addEventListener("change",event=>{
         if(event.target.name==="territory") {
           const provinces=[...form.querySelectorAll('input[name="territory"]:checked')].map(item=>item.value);
@@ -304,11 +313,19 @@
           if (preset === "detail") get("table_order").value = "code";
         }
         if(["cohort","dimension"].includes(event.target.name)) {
-          get("metric").value="count";
+          if (get("chart").value !== "map") get("metric").value="count";
           if(get("dimension").value==="stage")get("cohort").value="adult";
           form.querySelectorAll('input[name="age"],input[name="site"]').forEach(input=>{input.checked=false;});
         }
         compatible();show(get("chart"),message(get("chart")));show(get("metric"),message(get("metric")));
+      });
+      queryForms.set(form, {
+        cancelPending: () => clearTimeout(updateTimer),
+        refresh() {
+          compatible();
+          updateChartOrder();
+          form.querySelectorAll(".query-multi-field").forEach(refreshMultiGroup);
+        },
       });
       form.addEventListener("change",updateResults);
     }
@@ -326,13 +343,19 @@
       }
       if (errors.length) {
         event.preventDefault();
-        errors[0].input.focus();
-        errors[0].input.scrollIntoView({block:"center",behavior:"instant"});
+        if (event.submitter || !form.matches("[data-query-form]")) {
+          errors[0].input.focus();
+          errors[0].input.scrollIntoView({block:"center",behavior:"instant"});
+        }
       }
     });
-    if (summary && !summary.hidden && links?.children.length) summary.focus({preventScroll:false});
+    if (focusErrors && summary && !summary.hidden && links?.children.length) summary.focus({preventScroll:false});
   });
   }
-  window.RncForms = {initialize};
+  window.RncForms = {
+    initialize,
+    refresh(form) { queryForms.get(form)?.refresh(); },
+    cancelPending(form) { queryForms.get(form)?.cancelPending(); },
+  };
   initialize();
 })();

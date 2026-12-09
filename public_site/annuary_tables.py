@@ -3,7 +3,6 @@
 from itertools import product
 import re
 
-from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .aggregate_statistics import (
@@ -11,6 +10,7 @@ from .aggregate_statistics import (
     _has_multiple_values, _summary, rate_scale,
 )
 from .labels import category_label
+from .chart_series import chart_stamp
 
 # Filter keys and cube keys differ for age and year.
 AXES = ("sex", "age_group", "period", "territory", "municipality", "site", "site_group", "morphology", "stage")
@@ -374,13 +374,8 @@ def build_tables(params, controls, release, dimensions, *, display_zone=None):
                 _("Diez categorías principales por %(indicator)s. El total incluye todo el universo seleccionado del cuadro.")
                 % {"indicator": block["rank"]}
             ))
-    created = timezone.localtime(timezone=display_zone)
-    zone = str(created.tzinfo)
-    offset = created.strftime("%z")
-    zone_label = zone if zone == "UTC" else f"{zone} (UTC{offset[:3]}:{offset[3:]})"
     return {
-        "created_at": created.isoformat(timespec="seconds"),
-        "created_label": f"{created:%Y-%m-%d %H:%M:%S} · {zone_label}",
+        **chart_stamp(display_zone),
         "population_note": str(population_note),
         "preset": active, "title": str(title), "row_heading": str(dimensions[axis]), "rank": str(measure_names[rank]),
         "code_heading": str(_("CIE-10") if axis in {"site", "site_group"} and cohort == "adult" else _("Código")),

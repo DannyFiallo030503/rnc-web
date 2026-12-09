@@ -27,6 +27,7 @@ from .public_forms import (
     ExplorerForm,
 )
 from .chart_context import describe_query
+from .chart_series import DISPLAY_SIZE, chart_range, chart_stamp, rank_rows
 from analytics.catalogs import TERRITORIES
 from analytics.coding_nomenclators import CatalogError, load_catalog, search_concepts
 from analytics.standard import AGE_STANDARD_ID, AGE_STANDARD_WEIGHTS
@@ -318,7 +319,9 @@ def explorer(request):
         for key in options:
             if key in query:
                 query.setlist(key, [value for value in query.getlist(key) if value])
-    defaults = {"dimension": "site", "unit": "tumors", "metric": "count", "chart": "bar", "cohort": "all"}
+    defaults = {"dimension": "site", "unit": "tumors", "metric": "count", "chart": "bar", "cohort": "all", "chart_order": "rank"}
+    if query.get("chart") == "map":
+        defaults.update(dimension="territory", metric="rate")
     for key, value in defaults.items():
         if key not in query:
             query[key] = value
@@ -370,14 +373,15 @@ def explorer(request):
             annuary_matrix = build_tables(
                 params, table_controls if params["chart"] == "table" else {
                     "table_preset": "custom",
+                    "table_order": "code" if params["chart_order"] == "code" and params["dimension"] in {"site", "site_group"} else "rank",
                     "table_column": "sex" if params["chart"] in {"grouped", "stacked", "percent"} else "none",
                 }, release, DIMENSIONS, display_zone=display_zone,
             )
         except ValueError as exc:
             table_error = str(exc)
     table, total = results(params, release) if release and not errors and params["chart"] != "table" else ([], {"tumors": 0, "persons": None, "population": 0})
+    rank_rows(table)
     if params["chart"] == "ranking":
-        table.sort(key=lambda row: row["value"] if row["value"] is not None else float("-inf"), reverse=True)
         for position, row in enumerate(table, start=1):
             row["rank"] = position
     for row in table:
@@ -460,7 +464,12 @@ def explorer(request):
         territory_default_label=geographic_scope,
     )
     filter_note = context["filter_summary"]
+    stamp = {key: annuary_matrix[key] for key in ("created_at", "created_label")} if annuary_matrix else chart_stamp(display_zone)
     payload = {
+        **stamp,
+        "dimension": params["dimension"],
+        "category_order": params["chart_order"],
+        "category_keys": [row["label"] for row in table],
         "labels": [row["display_label"] for row in table],
         "datasets": datasets,
         "type": params["chart"],
@@ -499,11 +508,24 @@ def explorer(request):
                 for dataset in datasets
             ]
 
-    if params["chart"] in {"pie", "doughnut"} and len(table) > 8:
-        order = sorted(range(len(table)), key=lambda index: datasets[0]["data"][index], reverse=True)
-        payload["labels"] = [table[index]["display_label"] for index in order[:7]] + [str(_("Otras categorías"))]
-        payload["datasets"] = [{**dataset, "data": [dataset["data"][index] for index in order[:7]] + [sum(dataset["data"][index] for index in order[7:])]} for dataset in datasets]
-        payload["display_note"] = _("El gráfico muestra las siete categorías mayores y agrupa el resto en Otras categorías. La tabla muestra las categorías principales y el total del universo.")
+    if len(table) > DISPLAY_SIZE:
+        payload["display_note"] = chart_range(0, DISPLAY_SIZE, len(table))
+    if params["chart"] in {"pie", "doughnut"}:
+        payload["composition_note"] = _("La composición se calcula sobre las categorías mostradas.")
+    map_preview = None
+    if params["chart"] == "map" and table and not errors:
+        minimum = min(row["value"] for row in table)
+        maximum = max(row["value"] for row in table)
+        payload["map_range"] = (minimum, maximum)
+        payload["map_values"] = [row["value"] for row in table]
+        map_preview = map_context(table[:DISPLAY_SIZE], payload["map_range"])
+    if output_format and params["chart"] != "table":
+        scope = request.GET.get("chart_scope", "visible")
+        payload["export_scope"] = scope if scope in {"visible", "all", "remaining"} else "visible"
+        try:
+            payload["export_size"] = int(request.GET.get("chart_size", DISPLAY_SIZE))
+        except ValueError:
+            payload["export_size"] = DISPLAY_SIZE
 
     export_matrix = annuary_matrix if params["chart"] == "table" or output_format in {"csv", "xlsx"} else None
     if output_format and release and not errors and (export_matrix or table):
@@ -521,7 +543,7 @@ def explorer(request):
             ).encode()
         ).hexdigest()
         report_matrix = annuary_matrix if output_format == "pdf" and not export_matrix else None
-        stamped_export = export_matrix is not None or report_matrix is not None
+        stamped_export = export_matrix is not None or output_format in {"png", "svg", "pdf"}
         cached = None if stamped_export else cache.get(cache_key)
         if cached:
             response = HttpResponse(cached[0], content_type=cached[1])
@@ -558,14 +580,15 @@ def explorer(request):
     return _query_response(
         render(
             request,
-            "public_site/explorer.html",
+            "public_site/explorer_workspace.html" if request.headers.get("X-RNC-Query") == "workspace"
+            else "public_site/explorer.html",
             {
                 "form": form,
                 "filters": params,
                 "options": options,
                 "dimensions": DIMENSIONS,
                 "charts": charts,
-                "province_map": map_context(table) if params["chart"] == "map" and not errors else None,
+                "province_map": map_preview,
                 "chart_requirements": chart_requirements,
                 "chart_compatibility": chart_compatibility,
                 "required_chart_filters": required_chart_filters,

@@ -1,4 +1,4 @@
-const CACHE = "rnc-public-shell-annuary-20261209-export-v4";
+const CACHE = "rnc-public-shell-query-navigation-1";
 const SHELL = "/consulta/";
 const PUBLIC_PAGES = ["/", "/el-rnc/", SHELL, "/nomencladores/"];
 const QUERY_ALIASES = ["/consulta-sintetica/", "/consulta-offline/"];
@@ -27,6 +27,7 @@ const ASSETS = [
   "/static/js/register-service-worker.js",
   "/static/js/unified-consult.js",
   "/static/js/explorer-layout.js",
+  "/static/js/query-navigation.js",
   "/static/geo/cuba-provinces.geojson",
   "/static/js/offline-worker.js",
   "/static/js/annuary-worker.js",
@@ -35,6 +36,7 @@ const ASSETS = [
   "/static/js/annuary-download.js",
   "/static/js/annuary-export.js",
   "/static/js/charts.js",
+  "/static/js/chart-export.js",
   "/static/js/chart-layout.js",
   "/static/vendor/chart.umd.min.js",
   "/static/images/favicon.svg",
@@ -126,7 +128,7 @@ self.addEventListener("message", event => {
     await cache.put(languageRevisionKey(), new Response(String(revision), {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     }));
-    if (typeof data.offlineUnavailable === "string" && data.offlineUnavailable.length <= 300) {
+    if (typeof data.offlineUnavailable === "string" && data.offlineUnavailable.length > 0 && data.offlineUnavailable.length <= 300) {
       await cache.put(fallbackMessageKey(language), new Response(data.offlineUnavailable, {
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       }));
@@ -169,7 +171,17 @@ async function cachedNavigation(request, url) {
 async function offlineNavigation(request, url) {
   if (self.navigator?.onLine === false) return cachedNavigation(request, url);
   try {
-    const response = await fetch(request, {credentials: "omit", signal: AbortSignal.timeout(5000)});
+    let source = request;
+    if (!validLanguage(url.searchParams.get("__rnc_locale"))) {
+      await languageMessageQueue;
+      const language = await storedLanguage(await caches.open(CACHE));
+      if (language) {
+        const localized = new URL(url);
+        localized.searchParams.set("__rnc_locale", language);
+        source = localized;
+      }
+    }
+    const response = await fetch(source, {credentials: "omit", signal: AbortSignal.timeout(5000)});
     if (response.status >= 500) return cachedNavigation(request, url);
     const path = pagePath(url.pathname);
     const plainPage = [...url.searchParams.keys()].every(key => ["__rnc_locale", "lang"].includes(key));

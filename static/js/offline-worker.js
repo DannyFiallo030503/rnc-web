@@ -267,10 +267,17 @@ function runQuery(release, params) {
   let annuary = null;
   if (release.annuary_presets) {
     if (typeof annuaryTables === "undefined") importScripts("annuary-worker.js");
-    annuary = annuaryTables(release, params);
+    annuary = annuaryTables(release, chart === "table" ? params : {
+      ...params,
+      table_preset: "custom",
+      table_column: ["grouped", "stacked", "percent"].includes(chart) ? "sex" : "none",
+      table_order: params.chart_order === "code" && ["site", "site_group"].includes(query.dimension) ? "code" : "rank",
+    });
     if (chart === "table") return {rows: [], datasets: [], annuary, query, elapsed: 0};
   }
   const result=resultsFor(release,query.params),{rows}=result;
+  rows.sort((a, b) => (a.value == null) - (b.value == null) || (b.value ?? 0) - (a.value ?? 0) ||
+    (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
   rows.forEach((row,index)=>row.rank=index+1);
   if(["line","trend","curve","scatter","strip","swarm"].includes(chart) && rows.length<2)throw new Error(t("Este gráfico necesita al menos dos categorías con datos."));
   if(["pie","doughnut"].includes(chart) && !rows.some(row=>row.value>0))throw new Error(t("No hay valores positivos para representar una composición."));

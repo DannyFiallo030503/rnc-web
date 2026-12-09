@@ -12,8 +12,9 @@ del mapa y la tendencia temporal. Referencia de interacción: Cancer Today/GCO.
   observados. Es una interpretación provisional de la petición de una curva
   parecida a una exponencial, pendiente de confirmar con el responsable.
   No estima una función exponencial ni predice valores futuros.
-- `map`: mapa coroplético provincial. Usa el indicador seleccionado, muestra
-  explícitamente áreas sin datos y conserva el cero como valor observado.
+- `map`: mapa coroplético provincial. Abre con la tasa cruda o específica y
+  permite elegir una frecuencia o tasa compatible desde **Filtros → Indicador**.
+  Muestra las áreas sin datos y conserva el cero como valor observado.
   Geometría y procedencia: [static/geo/README.md](static/geo/README.md).
 
 ## Disponibilidad
