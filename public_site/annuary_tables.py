@@ -32,7 +32,7 @@ PRESETS = {
 SETTINGS = (
     "table_preset", "table_rows", "table_column", "table_column2", "table_panels",
     "table_measures", "table_rank", "table_order", "table_age_range", "table_age_groups",
-    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title", "table_place",
+    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title",
 )
 SET_OPTIONS = {"table_measures"}
 ADULT_C00_96_PRESETS = {"leading", "adult", "young", "middle", "older", "senior", "apparatus"}
@@ -180,7 +180,7 @@ def _header_paths(columns):
     return matrix
 
 
-def build_tables(params, controls, release, dimensions):
+def build_tables(params, controls, release, dimensions, *, display_zone=None):
     """Resolve presets, calculate the top ten and compute totals from the full filter."""
     get = controls.get
     requested = get("table_preset", "auto")
@@ -341,13 +341,7 @@ def build_tables(params, controls, release, dimensions):
                     visible_code = code.partition(":")[2]
             return {"label": str(label), "code": visible_code, "cells": row_cells(filters)}
 
-        place_axis = "municipality" if base.get("municipality") else "territory"
-        places = [_label(release, place_axis, code) for code in base.get(place_axis, [])]
-        place = ", ".join(places) or str(_("Cuba"))
-        if len(places) > 4:
-            place = _("%(count)s territorios de la consulta") % {"count": len(places)}
         output.append({
-            "place": get("table_place", "").strip()[:120] or str(place),
             "column_sexes": column_sexes,
             "label": str(panel_label), "rank": str(rank_label), "headers": _header_paths(columns_out), "columns": columns_out,
             "rows": [display_row(code, label, filters) for _, _, code, label, filters in selected],
@@ -380,10 +374,13 @@ def build_tables(params, controls, release, dimensions):
                 _("Diez categorías principales por %(indicator)s. El total incluye todo el universo seleccionado del cuadro.")
                 % {"indicator": block["rank"]}
             ))
-    created = timezone.localtime()
+    created = timezone.localtime(timezone=display_zone)
+    zone = str(created.tzinfo)
+    offset = created.strftime("%z")
+    zone_label = zone if zone == "UTC" else f"{zone} (UTC{offset[:3]}:{offset[3:]})"
     return {
         "created_at": created.isoformat(timespec="seconds"),
-        "created_label": created.strftime("%Y-%m-%d %H:%M:%S UTC%z"),
+        "created_label": f"{created:%Y-%m-%d %H:%M:%S} · {zone_label}",
         "population_note": str(population_note),
         "preset": active, "title": str(title), "row_heading": str(dimensions[axis]), "rank": str(measure_names[rank]),
         "code_heading": str(_("CIE-10") if axis in {"site", "site_group"} and cohort == "adult" else _("Código")),

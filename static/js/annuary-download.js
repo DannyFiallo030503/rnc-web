@@ -98,7 +98,7 @@
       }
       block.rows.forEach(row => add(values(row)));
       add(values(block.total), 1);
-      fullWidth(`${matrix.created_label} · ${block.place}`, 1);
+      fullWidth(matrix.created_label, 1);
       block.legend.forEach(line => fullWidth(line));
 
       const id = index + 1, target = `worksheets/sheet${id}.xml`;
@@ -124,7 +124,7 @@
     const records = window.RncAnnuaryView.sections(matrix).flatMap((section, index) => {
       const block = matrix.blocks[index];
       return [[matrix.title, section.label], [matrix.population_note], section.headers, ...section.rows,
-        [matrix.created_label, block.place], ...block.legend.map(line => [line]), []];
+        [matrix.created_label], ...block.legend.map(line => [line]), []];
     });
     const quote = value => {
       let content = String(value ?? "");

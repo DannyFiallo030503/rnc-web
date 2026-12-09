@@ -13,7 +13,7 @@
   const keys = [
     "table_preset", "table_rows", "table_column", "table_column2", "table_panels",
     "table_measures", "table_rank", "table_order", "table_age_range", "table_age_groups",
-    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title", "table_place",
+    "table_year_groups", "table_style", "table_total_column", "table_code", "table_title",
   ];
 
   function fillForm(form, params) {
@@ -69,16 +69,38 @@
     return scroll;
   }
 
-  function stamp(matrix) {
-    if (matrix.created_label) return;
-    const now = new Date();
-    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Havana", year: "numeric", month: "2-digit", day: "2-digit",
+  const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  function formatTimestamp(instant) {
+    const timeZone = deviceTimeZone();
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone, year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
       timeZoneName: "longOffset",
-    }).formatToParts(now).map(({type, value}) => [type, value]));
-    matrix.created_at = now.toISOString();
-    matrix.created_label = `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} ${parts.timeZoneName.replace("GMT", "UTC").replace(":", "")}`;
+    });
+    const parts = Object.fromEntries(formatter.formatToParts(new Date(instant))
+      .map(({type, value}) => [type, value]));
+    const offset = parts.timeZoneName.replace("GMT", "UTC");
+    const zoneLabel = offset === timeZone ? timeZone : `${timeZone} (${offset})`;
+    return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} · ${zoneLabel}`;
+  }
+
+  function stamp(matrix) {
+    matrix.created_at ||= new Date().toISOString();
+    matrix.created_label = formatTimestamp(matrix.created_at);
+  }
+
+  function readStampedMatrix(panel) {
+    const data = panel.querySelector("#annuary-export-data");
+    if (!data) return null;
+    const matrix = JSON.parse(data.textContent);
+    stamp(matrix);
+    for (const time of panel.querySelectorAll(".annuary-stamp time")) {
+      time.textContent = matrix.created_label;
+    }
+    const publication = panel.querySelector(".annuary-publication-time");
+    if (publication) publication.textContent = formatTimestamp(publication.dateTime);
+    return matrix;
   }
 
   function legend(matrix, block) {
@@ -111,11 +133,8 @@
       filters.append(node("summary", t("Filtros aplicados")), node("p", payload.filter_summary, "muted"));
       if (payload.note) filters.append(node("p", payload.note, "muted"));
       if (payload.published_at) {
-        const date = new Date(payload.published_at);
-        const time = node("time", new Intl.DateTimeFormat(document.documentElement.lang, {
-          dateStyle: "medium", timeStyle: "long", timeZone: "America/Havana",
-        }).format(date));
-        time.dateTime = date.toISOString();
+        const time = node("time", formatTimestamp(payload.published_at), "annuary-publication-time");
+        time.dateTime = payload.published_at;
         const publication = node("p", undefined, "muted");
         publication.append(t("Fecha de publicación") + " · ", time);
         filters.append(publication);
@@ -123,13 +142,12 @@
       panel.append(filters);
     }
     for (const block of matrix.blocks) {
-      block.place ||= t("Cuba");
       block.legend = legend(matrix, block);
       const footer = node("footer", undefined, "annuary-footer");
       const time = node("time", matrix.created_label);
       time.dateTime = matrix.created_at;
       const info = node("p", undefined, "annuary-stamp");
-      info.append(time, " · ", node("span", block.place, "annuary-place"));
+      info.append(time);
       footer.append(info, ...block.legend.map(line => node("p", line)));
       panel.append(createTable(matrix, block), footer);
     }
@@ -156,5 +174,11 @@
     }));
   }
 
-  window.RncAnnuaryView = {keys, fillForm, render, createTable, sections, number};
+  window.RncAnnuaryView = {keys, fillForm, render, createTable, sections, number, readStampedMatrix};
+  document.querySelectorAll(".annuary-result").forEach(readStampedMatrix);
+  document.addEventListener("formdata", event => {
+    if (event.target.id === "query-form" && event.formData.has("format")) {
+      event.formData.set("table_timezone", deviceTimeZone());
+    }
+  }, true);
 })();

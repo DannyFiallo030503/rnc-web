@@ -8,7 +8,7 @@
     <meta name="description" content="{% translate 'Estadísticas de incidencia del Registro Nacional de Cáncer de Cuba.' %}">
     <title>{% block title %}{% translate "RNC · Estadísticas de cáncer en Cuba" %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/site.css' %}?v=chart-overflow-20261113">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=export-2">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=export-4">
     <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
     {% if public_pwa_enabled %}<link rel="manifest" href="{% static 'pwa/manifest.webmanifest' %}"><script src="{% static 'js/register-service-worker.js' %}" defer></script>{% endif %}
     <script src="{% url 'javascript-catalog' %}?lang={{ LANGUAGE_CODE }}" defer></script>
@@ -21,12 +21,12 @@
     <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
     <script src="{% static 'js/charts.js' %}?v=chart-overflow-20261113" defer></script>
     {% endif %}
-    <script src="{% static 'js/annuary-view.js' %}?v=export-2" defer></script>
-    <script src="{% static 'js/annuary-export-layout.js' %}" defer></script>
-    <script src="{% static 'js/annuary-download.js' %}" defer></script>
-    <script src="{% static 'js/annuary-export.js' %}" defer></script>
+    <script src="{% static 'js/annuary-view.js' %}?v=export-4" defer></script>
+    <script src="{% static 'js/annuary-export-layout.js' %}?v=export-4" defer></script>
+    <script src="{% static 'js/annuary-download.js' %}?v=export-4" defer></script>
+    <script src="{% static 'js/annuary-export.js' %}?v=export-4" defer></script>
     <script src="{% static 'js/explorer-layout.js' %}?v=annuary-20261209" defer></script>
-    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=export-2" defer></script>{% endif %}
+    {% if public_pwa_enabled %}<script src="{% static 'js/unified-consult.js' %}?v=export-4" defer></script>{% endif %}
   </head>
   <body id="arriba" data-session-identity="{{ session_identity }}">
     <a class="skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>

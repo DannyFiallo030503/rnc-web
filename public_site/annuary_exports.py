@@ -38,7 +38,7 @@ def export_tables(fmt, matrix):
             writer.writerow([matrix["population_note"]])
             writer.writerow(headers)
             writer.writerows([safe(cell) for cell in row] for row in rows)
-            writer.writerow([matrix["created_label"], safe(block["place"])])
+            writer.writerow([matrix["created_label"]])
             writer.writerows([line] for line in block["legend"])
             writer.writerow([])
         data = "\ufeff" + stream.getvalue()
@@ -69,7 +69,7 @@ def export_tables(fmt, matrix):
             for row in rows:
                 sheet.append(row)
             total_row = sheet.max_row
-            for line in [f"{matrix['created_label']} · {block['place']}", *block["legend"]]:
+            for line in [matrix["created_label"], *block["legend"]]:
                 sheet.append([line])
                 sheet.merge_cells(start_row=sheet.max_row, start_column=1,
                                   end_row=sheet.max_row, end_column=len(_headers))
@@ -205,7 +205,7 @@ def _render_images(fmt, matrix, row_head, *, pdf_target=None):
             axis.hlines(y, 0, width, color="#38483f" if total else "#d6ddd9", linewidth=1.2 if total else .4)
 
         y += .14
-        stamp = lines(f"{matrix['created_label']} · {block['place']}", 126)
+        stamp = lines(matrix["created_label"], 126)
         line_text(0, y, stamp, font=8.8, bold=True)
         y += .27 * len(stamp)
         for legend in block["legend"]:

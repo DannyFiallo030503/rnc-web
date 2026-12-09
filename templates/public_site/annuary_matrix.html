@@ -7,7 +7,7 @@
     <summary>{% translate "Filtros aplicados" %}</summary>
     <p class="muted">{{ filter_note }}</p>
     {% if chart_payload.note %}<p class="muted">{{ chart_payload.note }}</p>{% endif %}
-    {% if delivery.published_at %}<p class="muted">{% translate "Fecha de publicación" %} · <time datetime="{{ delivery.published_at|date:'c' }}">{{ delivery.published_at|date:"Y-m-d H:i:s O" }}</time></p>{% endif %}
+    {% if delivery.published_at %}<p class="muted">{% translate "Fecha de publicación" %} · <time class="annuary-publication-time" datetime="{{ delivery.published_at|date:'c' }}">{{ delivery.published_at|date:"Y-m-d H:i:s O" }}</time></p>{% endif %}
   </details>
   {% endif %}
   {% for block in annuary_matrix.blocks %}

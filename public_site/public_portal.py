@@ -4,6 +4,7 @@ import hashlib
 import json
 import threading
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.core.cache import cache
@@ -354,6 +355,14 @@ def explorer(request):
         key: request.GET.getlist(key) if key in SET_OPTIONS else request.GET[key][:180]
         for key in TABLE_SETTINGS if key in request.GET
     }
+    output_format = request.GET.get("format")
+    display_zone = None
+    zone = request.GET.get("table_timezone", "") if output_format else ""
+    if zone and len(zone) <= 80:
+        try:
+            display_zone = ZoneInfo(zone)
+        except (ValueError, ZoneInfoNotFoundError):
+            pass
     annuary_matrix = None
     table_error = ""
     if release and not errors:
@@ -362,7 +371,7 @@ def explorer(request):
                 params, table_controls if params["chart"] == "table" else {
                     "table_preset": "custom",
                     "table_column": "sex" if params["chart"] in {"grouped", "stacked", "percent"} else "none",
-                }, release, DIMENSIONS
+                }, release, DIMENSIONS, display_zone=display_zone,
             )
         except ValueError as exc:
             table_error = str(exc)
@@ -496,7 +505,6 @@ def explorer(request):
         payload["datasets"] = [{**dataset, "data": [dataset["data"][index] for index in order[:7]] + [sum(dataset["data"][index] for index in order[7:])]} for dataset in datasets]
         payload["display_note"] = _("El gráfico muestra las siete categorías mayores y agrupa el resto en Otras categorías. La tabla muestra las categorías principales y el total del universo.")
 
-    output_format = request.GET.get("format")
     export_matrix = annuary_matrix if params["chart"] == "table" or output_format in {"csv", "xlsx"} else None
     if output_format and release and not errors and (export_matrix or table):
         cache_key = "public-export:" + hashlib.sha256(

@@ -267,11 +267,7 @@ function annuaryTables(release, original) {
         return group.available.map(measure => stats[measure] ?? null);
       })};
     }
-    const placeAxis = base.municipality?.length ? "municipality" : "territory";
-    const places = (base[placeAxis] || []).map(value => annuaryLabel(release, placeAxis, value));
     blocks.push({
-      place: params.table_place?.trim().slice(0, 120) || (places.length > 4
-        ? fmt("%(count)s territorios de la consulta", {count: places.length}) : places.join(", ") || t("Cuba")),
       column_sexes: columnSexes,
       label: panel.label, rank: rankLabel, headers: annuaryHeaders(columns), columns, rows: selected.map(displayRow),
       total: displayRow({label: t("Total"), key: totalCode, filters: totalFilters}), hidden: ranked.length - selected.length,

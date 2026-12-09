@@ -4371,15 +4371,6 @@ msgstr "Download customized map"
 msgid "Exportar tablas"
 msgstr "Export tables"
 
-msgid "Lugar de elaboración"
-msgstr "Place of preparation"
-
-msgid "Ámbito de la consulta"
-msgstr "Query area"
-
-msgid "%(count)s territorios de la consulta"
-msgstr "%(count)s areas in the selection"
-
 msgid "TC: tasa cruda."
 msgstr "TC: crude rate."
 

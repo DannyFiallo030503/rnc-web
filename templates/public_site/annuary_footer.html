@@ -1,5 +1,5 @@
 {% load i18n %}
 <footer class="annuary-footer">
-  <p class="annuary-stamp"><time datetime="{{ annuary_matrix.created_at }}">{{ annuary_matrix.created_label }}</time> · <span class="annuary-place">{{ block.place }}</span></p>
+  <p class="annuary-stamp"><time datetime="{{ annuary_matrix.created_at }}">{{ annuary_matrix.created_label }}</time></p>
   {% for line in block.legend %}<p>{{ line }}</p>{% endfor %}
 </footer>

@@ -135,7 +135,7 @@
       const label = wrap(row.label, fixed.at(-1) - 14, FONT, true);
       return {row, label, index, height: padding + LINE * label.length, total: row === block.total};
     });
-    const stamp = wrap(`${matrix.created_label} · ${block.place}`, textWidth, 11, true);
+    const stamp = wrap(matrix.created_label, textWidth, 11, true);
     const legend = (block.legend || []).flatMap(line => wrap(line, textWidth, 11));
     // Reserve one line for the continuation marker before deciding vertical breaks.
     const height = title.length * 25 + context.length * 17 + caption.length * 20 + 26 +

@@ -10,10 +10,10 @@
   const groupFields = dialog.querySelector("[data-export-group-fields]");
   const submit = form.querySelector('button[type="submit"]');
   const download = window.RncAnnuaryDownload;
-  let matrix, panel, places, frames, running = false, options;
+  let matrix, frames, running = false, options;
 
   function readMatrix(panel) {
-    const result = JSON.parse(panel.querySelector("#annuary-export-data").textContent);
+    const result = window.RncAnnuaryView.readStampedMatrix(panel);
     const tables = panel.querySelectorAll(".annuary-table");
     result.blocks.forEach((block, index) => {
       const rows = [...tables[index].tBodies[0].rows, ...tables[index].tFoot.rows];
@@ -34,8 +34,6 @@
       grouping: data.get("grouping"),
       names: data.getAll("group_name"),
     };
-    const place = data.get("place")?.trim();
-    matrix.blocks.forEach((block, index) => { block.place = place || places[index]; });
     const pdf = options.format === "pdf", image = ["png", "svg"].includes(options.format);
     PDF.hidden = !pdf;
     images.hidden = !image;
@@ -57,13 +55,8 @@
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-annuary-export]");
     if (!button) return;
-    panel = button.closest(".annuary-result");
-    matrix = readMatrix(panel);
-    places = matrix.blocks.map(block => block.place);
+    matrix = readMatrix(button.closest(".annuary-result"));
     form.reset();
-    if (places.every(place => place === places[0])) {
-      form.elements.place.value = places[0].length <= 120 ? places[0] : "";
-    }
     groupFields.replaceChildren();
     matrix.blocks.forEach((block, index) => {
       const item = document.createElement("label");
@@ -129,10 +122,6 @@
         }
         if (files.length) download.save(`rnc-cuadros-${format}.zip`, download.zip(files));
       }
-      panel.querySelectorAll(".annuary-place").forEach((node, index) => {
-        node.textContent = matrix.blocks[index].place;
-      });
-      panel.querySelector("#annuary-export-data").textContent = JSON.stringify(matrix);
       dialog.close();
     } catch {
       summary.textContent = t("No se pudo generar el archivo.");
