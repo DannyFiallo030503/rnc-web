@@ -739,3 +739,197 @@ msgstr "%(count)s gráficos en un ZIP."
 #: static/js/query-navigation.js:147
 msgid "No se pudo actualizar la consulta."
 msgstr "No se pudo actualizar la consulta."
+
+msgid "Anterior"
+msgstr "Anterior"
+
+msgid "Conexión con el servidor disponible."
+msgstr "Conexión con el servidor disponible."
+
+msgid "Configuración incompatible con el gráfico."
+msgstr "Configuración incompatible con el gráfico."
+
+msgid "Copia anterior disponible sin conexión"
+msgstr "Copia anterior disponible sin conexión"
+
+msgid "Datos disponibles sin conexión"
+msgstr "Datos disponibles sin conexión"
+
+msgid "Datos reales"
+msgstr "Datos reales"
+
+msgid ""
+"Datos reales de 2022 · método %(method)s · todas las edades. Para tasas por "
+"grupo tumoral, seleccione la población adulta o infantil en la consulta "
+"online."
+msgstr ""
+"Datos reales de 2022 · método %(method)s · todas las edades. Para tasas por "
+"grupo tumoral, seleccione la población adulta o infantil en la consulta "
+"online."
+
+msgid "El ajuste requiere todos los grupos de edad y otra dimensión."
+msgstr "El ajuste requiere todos los grupos de edad y otra dimensión."
+
+msgid "El almacenamiento local no está disponible"
+msgstr "El almacenamiento local no está disponible"
+
+msgid ""
+"El gráfico muestra las siete categorías mayores y agrupa el resto en Otras "
+"categorías. La tabla conserva todas las categorías."
+msgstr ""
+"El gráfico muestra las siete categorías mayores y agrupa el resto en Otras "
+"categorías. La tabla conserva todas las categorías."
+
+msgid "El paquete no corresponde a la publicación real activa."
+msgstr "El paquete no corresponde a la publicación real activa."
+
+msgid "Etapa"
+msgstr "Etapa"
+
+msgid "Filtros aplicados"
+msgstr "Filtros aplicados"
+
+msgid "Fuente y corte"
+msgstr "Fuente y corte"
+
+msgid "Gráfico de la consulta; valores disponibles en la tabla inferior"
+msgstr "Gráfico de la consulta; valores disponibles en la tabla inferior"
+
+msgid "Guarda primero la publicación real en este dispositivo."
+msgstr "Guarda primero la publicación real en este dispositivo."
+
+msgid ""
+"La etapa clínica se consulta en adultos, mediante frecuencias o porcentajes."
+msgstr ""
+"La etapa clínica se consulta en adultos, mediante frecuencias o porcentajes."
+
+msgid "La publicación local se actualizó. Repita la consulta."
+msgstr "La publicación local se actualizó. Repita la consulta."
+
+msgid "La serie temporal requiere al menos dos años disponibles."
+msgstr "La serie temporal requiere al menos dos años disponibles."
+
+msgid "Mapa de incidencia por provincia"
+msgstr "Mapa de incidencia por provincia"
+
+msgid "No hay cobertura de población completa para el ajuste seleccionado."
+msgstr "No hay cobertura de población completa para el ajuste seleccionado."
+
+msgid "No hay publicación disponible"
+msgstr "No hay publicación disponible"
+
+msgid ""
+"No hay una publicación guardada en este dispositivo. Conéctese para "
+"prepararla."
+msgstr ""
+"No hay una publicación guardada en este dispositivo. Conéctese para "
+"prepararla."
+
+msgid "No se pudo guardar una copia local"
+msgstr "No se pudo guardar una copia local"
+
+msgid "No se pudo iniciar el cálculo local."
+msgstr "No se pudo iniciar el cálculo local."
+
+msgid "No se pueden deduplicar personas para esta selección."
+msgstr "No se pueden deduplicar personas para esta selección."
+
+msgid "Offline"
+msgstr "Sin conexión"
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Opciones del gráfico"
+msgstr "Opciones del gráfico"
+
+msgid "Otras categorías"
+msgstr "Otras categorías"
+
+msgid "Paginación de resultados"
+msgstr "Paginación de resultados"
+
+msgid ""
+"Para personas distintas, la composición solo se puede comparar por sexo."
+msgstr ""
+"Para personas distintas, la composición solo se puede comparar por sexo."
+
+msgid "Población de análisis no reconocida."
+msgstr "Población de análisis no reconocida."
+
+msgid "Porcentaje (%)"
+msgstr "Porcentaje (%)"
+
+msgid "Preparando datos sin conexión…"
+msgstr "Preparando datos sin conexión…"
+
+msgid "Publicación incompatible."
+msgstr "Publicación incompatible."
+
+msgid ""
+"Publicación real guardada en este dispositivo. El navegador puede retirar "
+"datos locales por cuota o configuración."
+msgstr ""
+"Publicación real guardada en este dispositivo. El navegador puede retirar "
+"datos locales por cuota o configuración."
+
+msgid "Página"
+msgstr "Página"
+
+msgid ""
+"Seleccione población adulta o infantil para calcular tasas por grupo "
+"tumoral."
+msgstr ""
+"Seleccione población adulta o infantil para calcular tasas por grupo "
+"tumoral."
+
+msgid "Selección fuera de la publicación local."
+msgstr "Selección fuera de la publicación local."
+
+msgid "Siguiente"
+msgstr "Siguiente"
+
+msgid "Sin conexión con el servidor. Se utiliza la publicación guardada."
+msgstr "Sin conexión con el servidor. Se utiliza la publicación guardada."
+
+msgid "Sin copia guardada"
+msgstr "Sin copia guardada"
+
+msgid "Tabla de datos"
+msgstr "Tabla de datos"
+
+msgid "Tasa ajustada Segi–Doll"
+msgstr "Tasa ajustada Segi–Doll"
+
+msgid "Tasa cruda / específica"
+msgstr "Tasa cruda / específica"
+
+msgid "Tasa cruda/específica"
+msgstr "Tasa cruda/específica"
+
+msgid "Tipo de gráfico"
+msgstr "Tipo de gráfico"
+
+msgid "Total C00–96 · Anuario 2022"
+msgstr "Total C00–96 · Anuario 2022"
+
+msgid "Total C00–97 · diccionario RNC"
+msgstr "Total C00–97 · diccionario RNC"
+
+msgid "Unidad no reconocida."
+msgstr "Unidad no reconocida."
+
+msgid "Valor fuera de la publicación local."
+msgstr "Valor fuera de la publicación local."
+
+msgid "Versión"
+msgstr "Versión"
+
+msgid "Visualización"
+msgstr "Visualización"
+
+msgid "código"
+msgstr "código"
+
+msgid "por"
+msgstr "por"

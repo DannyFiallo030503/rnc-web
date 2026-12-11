@@ -22,12 +22,12 @@ def administration(request):
                 form.cleaned_data["file"], form.cleaned_data["title"], request.user
             )
             if delivery.status == "rejected":
-                messages.error(request, "La carga se rechazó. Revise el informe técnico.")
+                messages.error(request, _("La carga se rechazó. Revise el informe técnico."))
             else:
                 messages.success(
                     request,
-                    "Archivo real limpiado y guardado en almacenamiento privado. "
-                    "La vista previa agregada queda limitada al personal autorizado.",
+                    _("Archivo real limpiado y guardado en almacenamiento privado. "
+                    "La vista previa agregada queda limitada al personal autorizado."),
                 )
             return redirect("public_site:delivery", pk=delivery.pk)
         except (ValueError, OverflowError) as exc:
@@ -91,7 +91,7 @@ def delivery_action(request, pk):
                 request.user,
                 form.cleaned_data["reason"],
             )
-            messages.success(request, "Publicación actualizada y registrada en el historial.")
+            messages.success(request, _("Publicación actualizada y registrada en el historial."))
             return redirect("public_site:delivery", pk=pk)
         except ValueError as exc:
             form.add_error(None, str(exc))

@@ -18,7 +18,7 @@ os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
 PORTAL_ROUTE_NAMES = frozenset({
     "home", "about", "login", "logout", "synthetic_explorer",
-    "coding_nomenclators", "legacy_explorer", "intake_prototype", "sample",
+    "coding_nomenclators", "legacy_explorer", "intake_prototype", "visualizations",
     "delivery", "delivery_action", "users", "user_create", "user_edit",
     "password_change", "password_change_done", "password_reset",
     "password_reset_done", "password_reset_confirm", "password_reset_complete",
@@ -123,7 +123,6 @@ def run():
         from public_site.accounts import invitation
         from public_site.management.commands.deliver_account_mail import Command
         from public_site.models import AccountMail, Delivery
-        from public_site.testing import csv_bytes
         from public_site.urls import urlpatterns as portal_urlpatterns
 
         User = get_user_model()
@@ -139,17 +138,15 @@ def run():
             email="translation-mail@example.invalid",
             password="Synthetic-mail-2026!",
         )
-        synthetic_delivery = Delivery.objects.create(
+        review_delivery = Delivery.objects.create(
             title="Corte sintético de revisión de fechas",
             checksum="a" * 64,
             created_by=root,
             row_count=2,
             person_count=2,
-            report={},
+            status="validated",
+            report={"synthetic": False},  # Form metadata only. No source file is attached.
         )
-        sample_path = settings.PRIVATE_STORAGE_ROOT / "ejemplo_sintetico.csv"
-        sample_path.parent.mkdir(parents=True, exist_ok=True)
-        sample_path.write_bytes(csv_bytes())
         declared_portal_routes = frozenset(
             pattern.name for pattern in portal_urlpatterns if pattern.name
         )
@@ -162,9 +159,9 @@ def run():
             "coding_nomenclators": reverse("public_site:coding_nomenclators"),
             "legacy_explorer": reverse("public_site:legacy_explorer"),
             "intake_prototype": reverse("public_site:intake_prototype"),
-            "sample": reverse("public_site:sample"),
-            "delivery": reverse("public_site:delivery", kwargs={"pk": synthetic_delivery.pk}),
-            "delivery_action": reverse("public_site:delivery_action", kwargs={"pk": synthetic_delivery.pk}),
+            "visualizations": reverse("public_site:visualizations"),
+            "delivery": reverse("public_site:delivery", kwargs={"pk": review_delivery.pk}),
+            "delivery_action": reverse("public_site:delivery_action", kwargs={"pk": review_delivery.pk}),
             "users": reverse("public_site:users"),
             "user_create": reverse("public_site:user_create"),
             "user_edit": reverse("public_site:user_edit", kwargs={"pk": recipient.pk}),
@@ -187,7 +184,8 @@ def run():
             ("/consulta-sintetica/", False),
             ("/nomencladores/", False),
             ("/administracion/cortes/", True),
-            (f"/administracion/cortes/{synthetic_delivery.pk}/", True),
+            ("/administracion/visualizaciones/", True),
+            (f"/administracion/cortes/{review_delivery.pk}/", True),
             ("/administracion/usuarios/", True),
             ("/administracion/usuarios/nuevo/", True),
             (f"/administracion/usuarios/{recipient.pk}/", True),
@@ -242,7 +240,7 @@ def run():
                 relationship_label = str(_("Código del concepto"))
                 relationship_status_label = str(_("Declarado por la fuente"))
                 csv_structure_error = str(_(
-                    "Estructura incompatible. Descargue el CSV sintético de ejemplo."
+                    "El portal solo acepta el formato real del CSV del RNC."
                 ))
                 missing_page_heading = str(_("No encontramos esa página"))
                 missing_page_intro = str(_(
@@ -254,7 +252,6 @@ def run():
                     "La sesión del formulario ha caducado o no se pudo verificar. "
                     "Vuelva a abrir la página e inténtelo otra vez. No se guardó este envío."
                 ))
-                sample_filename = str(_("actualizacion_sintetica")) + ".csv"
                 min_length_message = str(_(
                     "Use al menos %(limit_value)s caracteres."
                 )) % {"limit_value": 10}
@@ -320,7 +317,7 @@ def run():
                             "admin_label_present": admin_label in body})
                     with translation.override(locale):
                         expected_date = date_format(
-                            localtime(synthetic_delivery.created_at), "SHORT_DATETIME_FORMAT"
+                            localtime(review_delivery.created_at), "SHORT_DATETIME_FORMAT"
                         )
                     record(
                         expected_date in body,
@@ -348,10 +345,10 @@ def run():
                             "sin aviso de borrador en locale de producción",
                             {"preview_warning_hidden": preview_title not in body},
                         )
-                if path == f"/administracion/cortes/{synthetic_delivery.pk}/":
+                if path == f"/administracion/cortes/{review_delivery.pk}/":
                     with translation.override(locale):
                         expected_date = date_format(
-                            localtime(synthetic_delivery.created_at), "SHORT_DATETIME_FORMAT"
+                            localtime(review_delivery.created_at), "SHORT_DATETIME_FORMAT"
                         )
                     record(
                         expected_date in body,
@@ -464,7 +461,6 @@ def run():
                         {"message_present": recovery_email in recovery_body},
                     )
 
-            sample_response = client.get("/administracion/cortes/ejemplo/")
             anonymous_client = Client()
             anonymous_client.cookies[settings.LANGUAGE_COOKIE_NAME] = locale
             with translation.override(locale):
@@ -604,33 +600,8 @@ def run():
                  "path": valid_reset.request["PATH_INFO"],
                  "heading_present": completed_heading in valid_reset_body},
             )
-            from django.utils.http import parse_header_parameters
-            from urllib.parse import unquote
-
-            _disposition, disposition_params = parse_header_parameters(
-                sample_response.get("Content-Disposition", "")
-            )
-            sample_download_name = disposition_params.get("filename")
-            if sample_download_name is None:
-                encoded_name = disposition_params.get("filename*", "")
-                sample_download_name = unquote(
-                    encoded_name.removeprefix("utf-8''")
-                )
-            record(
-                sample_response.status_code == 200
-                and sample_response["Content-Type"].startswith("text/csv")
-                and sample_download_name == sample_filename
-                and sample_response.content.splitlines()[0] == csv_bytes().splitlines()[0],
-                locale,
-                "nombre localizado del CSV sintético de administración",
-                {"status": sample_response.status_code,
-                 "filename": sample_download_name,
-                 "expected_filename": sample_filename,
-                 "stable_csv_header": sample_response.content.splitlines()[0] == csv_bytes().splitlines()[0]},
-            )
-
             invalid_decision = client.post(
-                f"/administracion/cortes/{synthetic_delivery.pk}/estado/",
+                f"/administracion/cortes/{review_delivery.pk}/estado/",
                 {"action": "publish", "reason": "x"},
             )
             invalid_decision_body = html.unescape(
@@ -646,7 +617,7 @@ def run():
                  "message_present": min_length_message in invalid_decision_body},
             )
             oversized_decision = client.post(
-                f"/administracion/cortes/{synthetic_delivery.pk}/estado/",
+                f"/administracion/cortes/{review_delivery.pk}/estado/",
                 {"action": "publish", "reason": "x" * 251},
             )
             oversized_body = html.unescape(oversized_decision.content.decode("utf-8"))
@@ -741,8 +712,7 @@ def run():
             invalid_csv = invalid_csv_client.post(
                 "/administracion/cortes/",
                 {
-                    "title": "Carga sintética inválida",
-                    "synthetic": "on",
+                    "title": "Carga de revisión inválida",
                     "file": SimpleUploadedFile(
                         "invalid.csv", b"wrong-header\n" + locale.encode("ascii") + b"\n1\n"
                     ),

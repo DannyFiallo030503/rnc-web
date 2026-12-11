@@ -4213,3 +4213,218 @@ msgstr "Highest to lowest"
 
 msgid "Código tumoral (CIE-10 o CICN)"
 msgstr "Tumor code (ICD-10 or ICCC)"
+
+msgid "Abrir vista previa real privada"
+msgstr "Open private preview of real data"
+
+msgid "Archivo CSV RNC"
+msgstr "RNC CSV file"
+
+msgid ""
+"Archivo real limpiado y guardado en almacenamiento privado. La vista previa "
+"agregada queda limitada al personal autorizado."
+msgstr ""
+"The real data file was cleaned and saved in private storage. Only authorized"
+" staff can view the aggregate preview."
+
+msgid "C10 no tiene un formato reconocido."
+msgstr "C10 is in an unrecognized format."
+
+msgid "CICN no tiene un formato reconocido."
+msgstr "CICN is in an unrecognized format."
+
+msgid "COMP debe contener un código de comportamiento de un dígito"
+msgstr "COMP must contain a one-digit behavior code"
+
+msgid "CSV UTF-8 del RNC, hasta 12 MB."
+msgstr "RNC UTF-8 CSV, up to 12 MB."
+
+msgid "Campos opcionales con vacíos"
+msgstr "Optional fields with blank values"
+
+msgid "Carga rechazada"
+msgstr "Upload rejected"
+
+msgid "Cartografía:"
+msgstr "Map data:"
+
+msgid "Columnas conservadas"
+msgstr "Columns retained"
+
+msgid "Columnas descartadas"
+msgstr "Columns removed"
+
+msgid "Datos reales · almacenamiento privado"
+msgstr "Real data · private storage"
+
+msgid "Disponibilidad de visualizaciones actualizada."
+msgstr "Visualization availability updated."
+
+msgid "EDAD debe ser un entero"
+msgstr "EDAD must be an integer"
+
+msgid "EDAD está fuera del rango admitido"
+msgstr "EDAD is outside the permitted range"
+
+msgid ""
+"El CSV limpio y los identificadores permanecen en almacenamiento privado. "
+"Esta pantalla no expone ni permite descargar microdatos."
+msgstr ""
+"The cleaned CSV and identifiers remain in private storage. Microdata are "
+"unavailable to view or download from this page."
+
+msgid "El Excel de población contiene un grupo de edad no reconocido."
+msgstr "The population workbook contains an unrecognized age group."
+
+msgid "El Excel no corresponde al esquema poblacional revisado."
+msgstr "The workbook does not match the reviewed population schema."
+
+msgid "El Excel poblacional contiene estratos repetidos o incompatibles."
+msgstr "The population workbook contains duplicate or incompatible strata."
+
+msgid "El Excel poblacional contiene un código de sexo no reconocido."
+msgstr "The population workbook contains an unrecognized sex code."
+
+msgid "El bloque municipal de población no contiene estratos utilizables."
+msgstr "The municipal population section contains no usable strata."
+
+msgid "El catálogo no admite rangos entre capítulos."
+msgstr "The catalog does not support ranges that cross chapters."
+
+msgid ""
+"El personal con permiso de publicación puede activar este corte real. Los "
+"microdatos y NOCASO no se publican; solo se entrega el cubo agregado."
+msgstr ""
+"Staff with publishing permission can activate this real data release. Only "
+"the aggregate cube is published. Microdata and NOCASO stay private."
+
+msgid "El portal solo acepta el formato real del CSV del RNC."
+msgstr "The portal accepts only the RNC format for real CSV data."
+
+msgid "Entrega histórica de demostración"
+msgstr "Historical demo delivery"
+
+msgid "Entregas"
+msgstr "Deliveries"
+
+msgid ""
+"Este corte está publicado en el portal y disponible para la consulta "
+"offline."
+msgstr ""
+"This release is published on the portal and available for offline queries."
+
+msgid "FECHAD no tiene un formato de fecha admitido"
+msgstr "FECHAD is in an unsupported date format"
+
+msgid "Falta el campo %(field)s aplicable a la edad"
+msgstr "The %(field)s field required for this age is missing"
+
+msgid "Falta el campo %(field)s aplicable a la edad."
+msgstr "The %(field)s field required for this age is missing."
+
+msgid "Filas vacías eliminadas"
+msgstr "Blank rows removed"
+
+msgid "Gestionar cargas del RNC"
+msgstr "Manage RNC uploads"
+
+msgid "Gráfico de tendencia"
+msgstr "Trend chart"
+
+msgid "Guardar cambios"
+msgstr "Save changes"
+
+msgid "Hay estratos de casos sin correspondencia de población."
+msgstr "Some case strata have no matching population data."
+
+msgid "Incorporar archivo real"
+msgstr "Import real data file"
+
+msgid ""
+"Incorpore entregas reales, revise su estructura y abra una vista previa "
+"agregada privada."
+msgstr ""
+"Import real data, review its structure, and open a private aggregate "
+"preview."
+
+msgid "Informe de incorporación"
+msgstr "Import report"
+
+msgid "La carga se rechazó. Revise el informe técnico."
+msgstr "The upload was rejected. Review the technical report."
+
+msgid "La población suministrada solo corresponde al año 2022."
+msgstr "The supplied population data cover 2022 only."
+
+msgid ""
+"La tendencia requiere al menos dos años con datos. El mapa representa las "
+"provincias con información disponible."
+msgstr ""
+"The trend chart requires at least two years of data. The map shows provinces"
+" with available data."
+
+msgid "MORF debe conservar el código histológico de cuatro dígitos"
+msgstr "MORF must retain the four-digit histology code"
+
+msgid "No hay casos elegibles para construir el agregado."
+msgstr "There are no eligible cases to build the aggregate."
+
+msgid "No se encontró el archivo real en almacenamiento privado."
+msgstr "The real data file was not found in private storage."
+
+msgid "No se incorporaron datos de esta carga."
+msgstr "No data were imported from this upload."
+
+msgid "PROV debe contener el código territorial documentado"
+msgstr "PROV must contain the documented territory code"
+
+msgid "Población de análisis no reconocida."
+msgstr "Unrecognized analysis population."
+
+msgid "Publicación actualizada y registrada en el historial."
+msgstr "The publication was updated and recorded in the history."
+
+msgid "Publicar corte agregado"
+msgstr "Publish aggregate release"
+
+msgid "Publicar corte real"
+msgstr "Publish real data release"
+
+msgid "Publicar y revocar cortes"
+msgstr "Publish and revoke releases"
+
+msgid "Rango del catálogo tumoral no reconocido."
+msgstr "Unrecognized range in the tumor catalog."
+
+msgid "Retirar publicación"
+msgstr "Withdraw publication"
+
+msgid "SEXO contiene un código fuera del diccionario documentado."
+msgstr "SEXO contains a code outside the documented dictionary."
+
+msgid "SEXO no corresponde al diccionario suministrado"
+msgstr "SEXO does not match the supplied dictionary"
+
+msgid "Seleccione las vistas disponibles en Consulta estadística."
+msgstr "Select the views available in the statistical explorer."
+
+msgid ""
+"Solo formato CSV del RNC. La carga se valida completa y se conserva en "
+"almacenamiento privado. El CSV y sus identificadores no se envían al "
+"navegador público."
+msgstr ""
+"Only the RNC CSV format is accepted. The full upload is validated and kept "
+"in private storage. The public browser receives neither the CSV nor its "
+"identifiers."
+
+msgid "Solo se puede publicar una entrega real validada."
+msgstr "Only a validated real data delivery can be published."
+
+msgid "Subir y validar CSV real"
+msgstr "Upload and validate real CSV data"
+
+msgid "Visualizaciones"
+msgstr "Visualizations"
+
+msgid "rnc-query"
+msgstr "rnc-query"

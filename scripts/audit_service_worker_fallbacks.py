@@ -16,6 +16,7 @@ import polib
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = ROOT / "static/js/service-worker.js"
 REGISTER_WORKER = ROOT / "static/js/register-service-worker.js"
+LANGUAGE_PICKER = ROOT / "static/js/language.js"
 SOURCE_MESSAGE = "La consulta local aún no está disponible en este dispositivo."
 MAP = re.compile(r"const\s+FALLBACK_MESSAGES\s*=\s*\{(?P<body>.*?)\}\s*;", re.S)
 ENTRY = re.compile(r"(?P<locale>[a-z][a-z0-9-]*)\s*:\s*(?P<value>\"(?:\\.|[^\"\\])*\")", re.I)
@@ -89,27 +90,23 @@ def validate_offline_language_precedence(source):
     return []
 
 
-def validate_language_change_sync_guard(source):
-    """Avoid a delayed page-load sync overwriting a newer locale submission."""
-    pending_flag = re.search(r"let\s+languageChangePending\s*=\s*false", source)
-    guarded_sync = re.search(
-        r"const\s+syncLanguage\s*=\s*\(\)\s*=>\s*languageChangePending\s*\?",
-        source,
-    ) or re.search(
-        r"const\s+syncLanguage\s*=\s*\(\)\s*=>\s*\{.*?if\s*\(languageChangePending\)",
-        source,
+def validate_language_change_sync_guard(registration, picker):
+    """Require startup to send the persisted selection revision and picker to save first."""
+    startup_reads_latest = re.search(
+        r"const syncLanguage = \(\) => \{\s*const preference = currentPreference\(\);"
+        r"\s*return postLanguage\(preference.language, preference.revision\);",
+        registration,
+    )
+    startup_reads_storage = "parsePreference(localStorage.getItem(preferenceKey))" in registration
+    selection_saved_before_post = re.search(
+        r'localStorage.setItem\(preferenceKey, JSON.stringify\(preference\)\);'
+        r'.*?postMessage\(\{type: "rnc-language", \.\.\.preference\}\)',
+        picker,
         re.S,
     )
-    submission_guard = re.search(
-        r"languageChangePending\s*=\s*true\s*;\s*await\s+postLanguage\(selected\)",
-        source,
-    ) or re.search(
-        r"languageChangePending\s*=\s*true\s*;\s*const\s+preference\s*=\s*selectPreference\(selected\)\s*;\s*await\s+postLanguage\(preference\.language,\s*preference\.revision\)",
-        source,
-    )
-    if not (pending_flag and guarded_sync and submission_guard):
+    if not (startup_reads_latest and startup_reads_storage and selection_saved_before_post):
         return [
-            "El envío de idioma debe impedir que una sincronización tardía restablezca el locale anterior"
+            "El envío de idioma debe usar la selección guardada y su revisión para evitar sobreescrituras tardías"
         ]
     return []
 
@@ -165,7 +162,7 @@ def main():
     failures.extend(validate_offline_language_precedence(source))
     failures.extend(validate_language_message_queue(source))
     failures.extend(validate_language_revision_guard(source))
-    failures.extend(validate_language_change_sync_guard(register_source))
+    failures.extend(validate_language_change_sync_guard(register_source, LANGUAGE_PICKER.read_text(encoding="utf-8")))
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1

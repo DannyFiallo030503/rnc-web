@@ -9,6 +9,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from .models import Delivery, Publication, AuditEvent
 
 
@@ -45,12 +46,12 @@ def _ingest_rnc(upload, title, user):
     from analytics.rnc_input import InputValidationError, write_clean_csv
 
     if upload.size > 12 * 1024 * 1024 or not upload.name.lower().endswith(".csv"):
-        raise ValueError("Utilice un CSV de hasta 12 MB.")
+        raise ValueError(_("Utilice un CSV de hasta 12 MB."))
     upload.seek(0)
     raw = upload.read(12 * 1024 * 1024 + 1)
     checksum = hashlib.sha256(raw).hexdigest()
     if Delivery.objects.filter(checksum=checksum).exists():
-        raise ValueError("Esta entrega ya está registrada; no se incorporó otra copia.")
+        raise ValueError(_("Esta entrega ya está registrada; no se incorporó otra copia."))
 
     root = private_root()
     key = f"prepared/{uuid.uuid4().hex}.csv"
@@ -126,7 +127,7 @@ def transition(pk, action, user, reason):
         delivery = Delivery.objects.select_for_update().get(pk=pk)
         if action == "publish" and delivery.status == "validated":
             if delivery.report.get("synthetic") is not False:
-                raise ValueError("Solo se puede publicar una entrega real validada.")
+                raise ValueError(_("Solo se puede publicar una entrega real validada."))
             from .aggregate_release import activate_release, prepare_release
 
             manifest = prepare_release(delivery)
@@ -150,7 +151,7 @@ def transition(pk, action, user, reason):
             pointer.delivery = None
             transaction.on_commit(revoke_public_release)
         else:
-            raise ValueError("La acción ya no es válida para el estado actual.")
+            raise ValueError(_("La acción ya no es válida para el estado actual."))
         delivery.save()
         pointer.save()
         audit(
@@ -166,8 +167,8 @@ def ingest(upload, title, user):
     from django.db import IntegrityError
 
     if not _is_rnc_input(upload):
-        raise ValueError("El portal solo acepta el formato real del CSV del RNC.")
+        raise ValueError(_("El portal solo acepta el formato real del CSV del RNC."))
     try:
         return _ingest_rnc(upload, title, user)
     except IntegrityError as exc:
-        raise ValueError("Esta entrega ya está registrada.") from exc
+        raise ValueError(_("Esta entrega ya está registrada.")) from exc

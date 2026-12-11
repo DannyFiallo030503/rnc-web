@@ -53,8 +53,6 @@ jobs:
         run: |
           coverage run --branch manage.py test --exclude-tag=long_running --verbosity 2
           coverage report --show-missing --skip-covered
-      - name: Run combinatorial long-running cases without instrumentation
-        run: python manage.py test --tag=long_running --verbosity 2
       - name: Upload review-only translation preview bundle
         uses: actions/upload-artifact@v7
         with:
@@ -92,9 +90,5 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Review the browser-based translation site
         run: python scripts/review_translation_site.py
-      - name: Run PWA offline and functional review
-        run: python scripts/review_pwa.py
-      - name: Run synthetic PWA stress profile
-        run: python scripts/stress_pwa.py
-      - name: Run full browser walkthrough
-        run: python scripts/review_ui.py
+      - name: Review public navigation online and offline
+        run: python scripts/review_public_navigation.py

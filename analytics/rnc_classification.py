@@ -6,16 +6,18 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from django.utils.translation import gettext as _
+
 
 def code_set(expression):
     result = set()
     for part in expression.replace(" ", "").split(","):
         match = re.fullmatch(r"([CD])(\d{2})(?:-([CD])?(\d{2}))?", part)
         if not match:
-            raise ValueError("Rango del catálogo tumoral no reconocido.")
+            raise ValueError(_("Rango del catálogo tumoral no reconocido."))
         letter, start, end_letter, end = match.groups()
         if end_letter and end_letter != letter:
-            raise ValueError("El catálogo no admite rangos entre capítulos.")
+            raise ValueError(_("El catálogo no admite rangos entre capítulos."))
         result.update(f"{letter}{number:02}" for number in range(int(start), int(end or start) + 1))
     return frozenset(result)
 
@@ -46,7 +48,7 @@ def classify(row):
     if int(row["EDAD"]) < 20:
         code = row["CICN"].strip().upper()
         if not re.fullmatch(r"\d{1,2}[A-Z]?", code):
-            raise ValueError("CICN no tiene un formato reconocido.")
+            raise ValueError(_("CICN no tiene un formato reconocido."))
         entry = child_catalog()["groups"].get(code)
         group = entry["group"] if entry else code
         label = entry["label"] if entry else f"CICN {code}"
@@ -55,7 +57,7 @@ def classify(row):
     code = row["C10"].strip().upper()
     match = re.fullmatch(r"([CD]\d{2})(?:\.?\d)?", code)
     if not match:
-        raise ValueError("C10 no tiene un formato reconocido.")
+        raise ValueError(_("C10 no tiene un formato reconocido."))
     category = match.group(1)
     _, groups = catalog()
     matches = [group for group in groups if group["level"] != "total" and category in group["members"]]

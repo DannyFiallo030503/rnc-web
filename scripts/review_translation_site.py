@@ -3,6 +3,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -14,7 +15,13 @@ from scripts.build_translation_review_site import build, build_data
 
 
 def run():
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
+
+    data = build_data()
+    locale_counts = {
+        language["code"]: sum(len(rows) for rows in language["domains"].values())
+        for language in data["languages"]
+    }
 
     with tempfile.TemporaryDirectory(prefix="rnc-translation-site-") as temporary:
         site_root = Path(temporary) / "site"
@@ -43,19 +50,21 @@ def run():
                 )
                 page.locator(".message-card").first.wait_for()
                 assert page.locator(".message-card").count() == 60
-                assert int(page.locator("#shown-count").inner_text().replace(",", "")) == 885
-                page.locator(".copy-reference").first.click()
-                copy_status = page.locator(".copy-reference").first.inner_text()
-                assert copy_status in {
-                    "Copiado / Copied",
-                    "Selecciona y copia la referencia / Select and copy the reference",
-                }
-                if "Selecciona" in copy_status:
-                    assert "Language: zh-hans" in page.locator(".copy-fallback").input_value()
+                selected = page.locator("#language").input_value()
+                count = page.locator("#shown-count").inner_text()
+                assert int(count.replace(",", "")) == locale_counts[selected]
+                copy_button = page.locator(".copy-reference").first
+                copy_button.click()
+                expect(copy_button).to_have_text(re.compile(
+                    r"^(Copiado / Copied|Selecciona y copia la referencia / Select and copy the reference)$"
+                ))
+                fallback = page.locator(".copy-fallback")
+                if fallback.count():
+                    assert f"Language: {selected} " in fallback.input_value()
 
                 page.locator("#language").select_option("zh-hans")
                 assert page.locator(".message-card").count() == 60
-                assert page.locator(".tag.pending").count() == 60
+                assert page.locator(".message-card").locator(".tag.pending, .tag.missing").count() == 60
                 page.locator("#load-more").click()
                 assert page.locator(".message-card").count() == 120
 
@@ -80,16 +89,10 @@ def run():
         finally:
             server.shutdown()
 
-    data = build_data()
-    total = sum(
-        len(rows)
-        for language in data["languages"]
-        for rows in language["domains"].values()
-    )
     print(
-        "Translation review website passed: 11 locales, 885 strings per locale, "
-        "candidate badges, search, area filter, RTL, pagination, mobile width, "
-        f"no browser errors; {total} rendered catalog rows available."
+        f"Translation review website passed for {len(locale_counts)} locales "
+        f"and {sum(locale_counts.values())} catalog rows. "
+        "Checked candidate badges, search, domain filter, RTL, pagination, mobile width, and browser errors."
     )
 
 

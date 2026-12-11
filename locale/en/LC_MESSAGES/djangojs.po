@@ -4516,3 +4516,58 @@ msgstr "%(count)s charts in one ZIP file."
 #: static/js/query-navigation.js:147
 msgid "No se pudo actualizar la consulta."
 msgstr "Could not update the query."
+
+msgid "Configuración incompatible con el gráfico."
+msgstr "The settings are incompatible with this chart."
+
+msgid "Datos reales"
+msgstr "Real data"
+
+msgid ""
+"Datos reales de 2022 · método %(method)s · todas las edades. Para tasas por "
+"grupo tumoral, seleccione la población adulta o infantil en la consulta "
+"online."
+msgstr ""
+"Real data for 2022 · %(method)s method · all ages. To view rates by tumor "
+"group, select the adult or childhood population in the online explorer."
+
+msgid "El ajuste requiere todos los grupos de edad y otra dimensión."
+msgstr ""
+"Age adjustment requires all age groups and a different comparison dimension."
+
+msgid "El paquete no corresponde a la publicación real activa."
+msgstr "The package does not match the active real data release."
+
+msgid "Guarda primero la publicación real en este dispositivo."
+msgstr "Save the real data release on this device first."
+
+msgid "La publicación local se actualizó. Repita la consulta."
+msgstr "The local release was updated. Run the query again."
+
+msgid "No se pudo iniciar el cálculo local."
+msgstr "Could not start the local calculation."
+
+msgid "No se pueden deduplicar personas para esta selección."
+msgstr "Distinct people cannot be counted for this selection."
+
+msgid "Población de análisis no reconocida."
+msgstr "Unrecognized analysis population."
+
+msgid "Publicación incompatible."
+msgstr "Incompatible release."
+
+msgid ""
+"Publicación real guardada en este dispositivo. El navegador puede retirar "
+"datos locales por cuota o configuración."
+msgstr ""
+"The real data release is saved on this device. The browser may remove local "
+"data because of its storage quota or settings."
+
+msgid "Selección fuera de la publicación local."
+msgstr "The selection is outside the local release."
+
+msgid "Unidad no reconocida."
+msgstr "Unrecognized unit."
+
+msgid "Valor fuera de la publicación local."
+msgstr "The value is outside the local release."
